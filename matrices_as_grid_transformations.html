@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matrices as Grid Transformations: Guided Discovery</title>
+  <style>
+    /* =====================================================================
+       SELF-CONTAINED MODERN DESIGN SYSTEM (Zero External CDN Dependencies)
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-200: #c7d2fe;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+      --indigo-950: #1e1b4b;
+
+      --teal-50: #f0fdfa;
+      --teal-100: #ccfbf1;
+      --teal-200: #99f6e4;
+      --teal-600: #0d9488;
+      --teal-700: #0f766e;
+
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-200: #a7f3d0;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-900: #064e3b;
+
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-200: #fecdd3;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+      --rose-900: #881337;
+
+      --amber-50: #fffbeb;
+      --amber-200: #fde68a;
+      --amber-900: #78350f;
+
+      /* Third Week of Advent (Gaudete Rose & Purple) */
+      --advent-purple: #6d28d9;
+      --advent-pink: #ec4899;
+      --advent-pink-soft: #fdf2f8;
+      --advent-pink-border: #fbcfe8;
+      --advent-gold: #f59e0b;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 14px 64px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 28px 24px 80px;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 26px;
+      }
+    }
+
+    .math-font {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       TEXTBOOK MATRIX & VECTOR BRACKET STYLING
+       ===================================================================== */
+    .mat-inline {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      padding: 3px 7px;
+      position: relative;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.25;
+      border-left: 2.2px solid currentColor;
+      border-right: 2.2px solid currentColor;
+      border-radius: 5px;
+    }
+
+    .mat-grid-2x2 {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 2px 12px;
+      text-align: center;
+    }
+
+    .mat-grid-2x1 {
+      display: grid;
+      grid-template-columns: auto;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .col-i { color: #0d9488; }
+    .col-j { color: #e11d48; }
+    .col-v { color: #7c3aed; }
+
+    /* Dark formula card matrix highlight */
+    .formula-readout .col-i { color: #5eead4; }
+    .formula-readout .col-j { color: #fda4af; }
+    .formula-readout .col-v { color: #c4b5fd; }
+
+    /* Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1.5deg); opacity: 0.96; }
+      50% { transform: scaleY(1.1) scaleX(0.93) rotate(1.5deg); opacity: 1; }
+    }
+    .flame-anim {
+      animation: flameFlicker 1.4s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.95); }
+      50% { opacity: 0.72; transform: scale(1.08); }
+    }
+    .glow-anim {
+      animation: glowPulse 2.2s ease-in-out infinite;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       STICKY PROGRESS BAR & HEADER
+       ===================================================================== */
+    .progress-bar-card {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 14px 18px;
+      margin-bottom: 22px;
+    }
+
+    .progress-flex {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .progress-flex {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .score-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--indigo-50);
+      border: 1px solid var(--indigo-200);
+      color: var(--indigo-700);
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .score-badge.mastered {
+      background: var(--advent-pink-soft);
+      border-color: var(--advent-pink-border);
+      color: var(--advent-pink);
+    }
+
+    .bar-track {
+      height: 12px;
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--indigo-600), var(--teal-600));
+      transition: width 0.45s ease, background 0.35s ease;
+    }
+    .bar-fill.advent-pink {
+      background: linear-gradient(90deg, var(--advent-purple), var(--advent-pink), #f472b6);
+    }
+
+    .advent-banner {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
+      border: 1px solid var(--advent-pink-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #831843;
+      font-size: 0.86rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--indigo-600);
+      margin-bottom: 6px;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--indigo-600);
+    }
+
+    h1.hero-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.9rem;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 640px) {
+      h1.hero-title {
+        font-size: 2.3rem;
+      }
+    }
+
+    h2.section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.42rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--indigo-100);
+      color: var(--indigo-700);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--bg-subtle);
+    }
+
+    .nav-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: var(--indigo-50);
+      border-color: var(--indigo-200);
+      color: var(--indigo-700);
+    }
+
+    /* =====================================================================
+       BUTTONS, SLIDERS & INPUTS
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 15px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--indigo-600); color: #ffffff; }
+    .btn-primary:hover { background: var(--indigo-700); }
+
+    .btn-pink {
+      background: linear-gradient(90deg, var(--advent-purple), var(--advent-pink));
+      color: #ffffff;
+    }
+    .btn-pink:hover { opacity: 0.94; }
+
+    .btn-emerald { background: var(--emerald-600); color: #ffffff; }
+    .btn-emerald:hover { background: var(--emerald-700); }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-muted);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover {
+      background: var(--indigo-50);
+      border-color: var(--indigo-200);
+      color: var(--indigo-700);
+    }
+    .btn-outline.active {
+      background: var(--indigo-50);
+      border-color: var(--indigo-600);
+      color: var(--indigo-700);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.16);
+    }
+
+    .btn-full { width: 100%; }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--indigo-600);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo-600);
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       LAYOUT GRIDS & INTERACTIVE CANVAS SHELLS
+       ===================================================================== */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .split-grid {
+        grid-template-columns: 1.05fr 1fr;
+      }
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 410px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .canvas-shell canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-light);
+      background: rgba(255, 255, 255, 0.92);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .def-banner {
+      background: linear-gradient(135deg, var(--indigo-50) 0%, var(--teal-50) 100%);
+      border: 1px solid var(--indigo-200);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      margin: 14px 0 18px;
+    }
+
+    .def-banner-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--indigo-700);
+      margin-bottom: 4px;
+    }
+
+    .def-banner-text {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--indigo-950);
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .slider-group {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      margin-bottom: 10px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .formula-readout {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 58%, #3b0764 100%);
+      color: #ffffff;
+      border: 2px solid #818cf8;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: 1.08rem;
+      box-shadow: 0 10px 24px rgba(49, 46, 129, 0.22);
+    }
+
+    .formula-readout .mat-inline {
+      font-size: 1.72rem;
+      line-height: 1.18;
+      padding: 6px 13px;
+      border-left-width: 3px;
+      border-right-width: 3px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .formula-readout .mat-grid-2x2 {
+      gap: 4px 18px;
+    }
+
+    .formula-readout .mat-grid-2x1 {
+      gap: 4px;
+    }
+
+    .formula-readout.mul-readout {
+      font-size: 1.05rem;
+    }
+
+    .formula-readout.mul-readout .mat-inline {
+      font-size: 1.32rem;
+      padding: 4px 9px;
+    }
+
+    .formula-readout.mul-readout .mat-grid-2x2 {
+      gap: 3px 12px;
+    }
+
+    .graph-stage {
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+      border: 1.5px solid var(--indigo-200);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .info-panel {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Practice UI */
+    .q-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .q-dot {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .q-dot.current {
+      border-color: var(--indigo-600);
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+    }
+    .q-dot.solved {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .choice-btn:hover {
+      border-color: var(--indigo-200);
+      background: var(--indigo-50);
+    }
+    .choice-btn.selected {
+      border-color: var(--indigo-600);
+      background: var(--indigo-50);
+      color: var(--indigo-950);
+    }
+
+    .matrix-input-bracket {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 12px;
+      border-left: 3px solid var(--indigo-950);
+      border-right: 3px solid var(--indigo-950);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .matrix-input-grid-2x2 {
+      display: grid;
+      grid-template-columns: 72px 72px;
+      gap: 8px;
+    }
+
+    .matrix-input-grid-2x1 {
+      display: grid;
+      grid-template-columns: 82px;
+      gap: 8px;
+    }
+
+    .matrix-input-bracket input {
+      text-align: center;
+      padding: 8px 6px;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      font-size: 0.86rem;
+      border: 1px solid transparent;
+    }
+    .feedback-success {
+      background: var(--emerald-50);
+      border-color: var(--emerald-200);
+      color: var(--emerald-900);
+    }
+    .feedback-hint {
+      background: var(--amber-50);
+      border-color: var(--amber-200);
+      color: var(--amber-900);
+    }
+    .feedback-error {
+      background: var(--rose-50);
+      border-color: var(--rose-200);
+      color: var(--rose-900);
+    }
+
+    /* =====================================================================
+       SUBMISSION CARD & TOKEN DECODER
+       ===================================================================== */
+    #submissionCard {
+      border: 2px solid var(--advent-pink-border);
+    }
+
+    .stat-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-badge {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .token-box {
+      margin-top: 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--advent-pink-border);
+      background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 60%, #fffbeb 100%);
+      padding: 16px;
+    }
+
+    #gradeTokenOutput {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--advent-pink-border);
+      background: #ffffff;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-main);
+      resize: none;
+      word-break: break-all;
+      outline: none;
+      margin-top: 10px;
+    }
+
+    details.decoder-box {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+    details.decoder-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    pre.decoded-raw {
+      background: #0f172a;
+      color: #f9a8d4;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 6px 0 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table.styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    table.styled-table th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      padding: 8px 10px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+    table.styled-table td {
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-frame-wrap {
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-page);
+    }
+
+    /* =====================================================================
+       THIRD WEEK OF ADVENT CELEBRATION MODAL
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid var(--advent-pink-border);
+      border-radius: 24px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.28);
+      max-width: 490px;
+      width: 100%;
+      padding: 28px 24px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .modal-advent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, #6d28d9, #7c3aed, #ec4899, #f472b6, #f59e0b);
+    }
+
+    .wreath-wrap {
+      width: 250px;
+      height: 195px;
+      margin: 6px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Confetti Overlay -->
+  <canvas id="confettiCanvas" class="hidden"></canvas>
+
+  <div class="container">
+
+    <!-- =================================================================== -->
+    <!-- STICKY PROGRESS BAR (6 Correct Unlocks Advent Celebration & Token)  -->
+    <!-- =================================================================== -->
+    <section id="progressBarCard" class="progress-bar-card">
+      <div class="progress-flex">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div id="scoreBadge" class="score-badge math-font"><span id="solvedCountEl">0</span></div>
+          <div>
+            <div style="font-family:var(--font-serif); font-weight:700; font-size:1.05rem;">Matrix Discovery &amp; Mastery</div>
+            <div style="font-size:0.77rem; color:var(--text-light);">Solve 6 of 8 practice challenges in Section 6 to unlock your Grade Token for Dr. Swick.</div>
+          </div>
+        </div>
+
+        <div style="flex:1; max-width:360px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:5px;">
+            <span id="progressStatusLabel">Mastery Goal</span>
+            <span id="progressFractionLabel" class="math-font">0 / 6</span>
+          </div>
+          <div class="bar-track">
+            <div id="masteryBarFill" class="bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unlocked Third Week of Advent Banner -->
+      <div id="adventBanner" class="advent-banner hidden">
+        <div>
+          <strong>&#128367;&#65039; Third Week of Advent &mdash; Everyone loves the pink candle!</strong>
+          <span> Mastery achieved! Your Grade Token for Dr. Swick is unlocked below.</span>
+        </div>
+        <button id="jumpToSubmitBtn" type="button" class="btn btn-pink" style="padding:7px 13px; font-size:0.78rem;">Claim Grade Token &darr;</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- HERO HEADER                                                         -->
+    <!-- =================================================================== -->
+    <header class="card">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> Linear Algebra Guided Discovery</div>
+      <h1 class="hero-title">Matrices as Grid Transformations</h1>
+      <p style="margin:8px 0 0; color:var(--text-muted); font-size:0.95rem; max-width:800px;">
+        Instead of memorizing grids of numbers, discover what a <strong>2&times;2 matrix really is</strong>: a recipe that moves the entire coordinate plane by telling two starter arrows where to land!
+      </p>
+
+      <div class="nav-pills">
+        <a href="#sec-vectors" class="nav-pill">1. Vectors as Compass Arrows</a>
+        <a href="#sec-build" class="nav-pill">2. Starter Vectors &amp; Matrix</a>
+        <a href="#sec-transform" class="nav-pill">3. Scale, Rotate &amp; Flip</a>
+        <a href="#sec-multiply" class="nav-pill">4. Multiplication &amp; Identity</a>
+        <a href="#sec-det" class="nav-pill">5. Determinant as Area</a>
+        <a href="#sec-practice" class="nav-pill">6. Practice Challenges (8)</a>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: VECTORS AS COMPASS ARROWS & [x; y] COLUMNS               -->
+    <!-- =================================================================== -->
+    <section id="sec-vectors" class="card">
+      <h2 class="section-title"><span class="step-num">1</span> What is a Vector? Compass Arrows &amp; [x; y] Columns</h2>
+
+      <div class="def-banner">
+        <div class="def-banner-title">The Compass Intuition</div>
+        <p class="def-banner-text">
+          A <strong>vector</strong> is simply an <strong>arrow</strong> with a <strong>direction</strong> and a <strong>length</strong>.
+          Think of a compass: pointing <strong>North</strong> gives you a vertical arrow (and <strong>South</strong> is just <em>negative North</em>).
+          To move anywhere on a 2D map, we need a second arrow pointing <strong>East</strong> (and <strong>West</strong> is <em>negative East</em>)!
+          Together, any 2D arrow is written as a column
+          <span class="mat-inline col-v"><span class="mat-grid-2x1"><span>x</span><span>y</span></span></span>
+          = <span class="mat-inline"><span class="mat-grid-2x1"><span class="col-i">East / West</span><span class="col-j">North / South</span></span></span>.
+        </p>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--text-light); margin-bottom:8px;">
+            Build Your 2D Compass Intuition:
+          </div>
+          <div class="btn-row" id="vecStepBtns">
+            <button type="button" class="btn btn-outline active" data-vstep="1">1. North &amp; South (1D)</button>
+            <button type="button" class="btn btn-outline" data-vstep="2">2. Add East &amp; West (2D)</button>
+            <button type="button" class="btn btn-outline" data-vstep="3">3. Play with [x; y] Columns</button>
+          </div>
+
+          <div id="vecStepInfo" class="info-panel"></div>
+
+          <!-- Interactive East/West (x) and North/South (y) Controls -->
+          <div id="vecXSliderWrap" class="slider-group hidden">
+            <div class="slider-label-row">
+              <span class="col-i">East / West (x) &mdash; West is negative East</span>
+              <span id="vecXVal" class="math-font col-i">3 East (+3)</span>
+            </div>
+            <input id="vecXSlider" type="range" min="-4" max="4" step="1" value="3" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <span class="col-j">North / South (y) &mdash; South is negative North</span>
+              <span id="vecYVal" class="math-font col-j">2 North (+2)</span>
+            </div>
+            <input id="vecYSlider" type="range" min="-4" max="4" step="1" value="2" />
+          </div>
+
+          <div id="vecPresetRow" class="btn-row hidden" style="margin-top:8px;">
+            <button type="button" class="btn btn-outline vec-preset-btn" data-vx="3" data-vy="2" style="padding:6px 10px; font-size:0.76rem;">[3; 2] NE</button>
+            <button type="button" class="btn btn-outline vec-preset-btn" data-vx="-2" data-vy="3" style="padding:6px 10px; font-size:0.76rem;">[-2; 3] NW</button>
+            <button type="button" class="btn btn-outline vec-preset-btn" data-vx="3" data-vy="-2" style="padding:6px 10px; font-size:0.76rem;">[3; -2] SE</button>
+            <button type="button" class="btn btn-outline vec-preset-btn" data-vx="-3" data-vy="-1" style="padding:6px 10px; font-size:0.76rem;">[-3; -1] SW</button>
+            <button type="button" class="btn btn-outline vec-preset-btn" data-vx="0" data-vy="-3" style="padding:6px 10px; font-size:0.76rem;">[0; -3] Due South</button>
+          </div>
+        </div>
+
+        <div class="graph-stage">
+          <div class="formula-readout math-font">
+            <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:#c7d2fe; margin-bottom:8px;">Your Live Column Vector</div>
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:14px;">
+              <span style="font-size:1.35rem; font-weight:800;">
+                <span class="col-v">v</span> =
+                <span class="mat-inline">
+                  <span class="mat-grid-2x1">
+                    <span id="vecReadoutX" class="col-i">0</span>
+                    <span id="vecReadoutY" class="col-j">2</span>
+                  </span>
+                </span>
+              </span>
+              <span id="vecCompassSummary" style="font-size:0.98rem; color:#f1f5f9; font-family:var(--font-sans); font-weight:700;">
+                2 steps North (+2)
+              </span>
+            </div>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="vecIntroCanvas"></canvas>
+            <div class="canvas-hint" id="vecIntroHint">Drag the arrow tip up/down along North &amp; South!</div>
+          </div>
+          <div class="legend-bar">
+            <span><span class="legend-dot" style="background:#0d9488;"></span>East (+) / West (&minus;)</span>
+            <span><span class="legend-dot" style="background:#e11d48;"></span>North (+) / South (&minus;)</span>
+            <span><span class="legend-dot" style="background:#7c3aed;"></span>Vector Arrow v = [x; y]</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: BUILDING A MATRIX FROM [1;0] AND [0;1]                   -->
+    <!-- =================================================================== -->
+    <section id="sec-build" class="card">
+      <h2 class="section-title"><span class="step-num">2</span> Combining Starter Vectors into a 2&times;2 Matrix</h2>
+
+      <div class="def-banner">
+        <div class="def-banner-title">The Core Idea</div>
+        <p class="def-banner-text">
+          Every 2&times;2 matrix
+          <span class="mat-inline"><span class="mat-grid-2x2"><span class="col-i">a</span><span class="col-j">b</span><span class="col-i">c</span><span class="col-j">d</span></span></span>
+          is just two column vectors standing side-by-side:
+          <span class="col-i"><strong>Column 1</strong></span> tells where the East starter arrow <strong>&icirc; = [1; 0]</strong> lands, and
+          <span class="col-j"><strong>Column 2</strong></span> tells where the North starter arrow <strong>&jcirc; = [0; 1]</strong> lands!
+        </p>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--text-light); margin-bottom:8px;">
+            Step Through Building the Matrix:
+          </div>
+          <div class="btn-row" id="buildStepBtns">
+            <button type="button" class="btn btn-outline active" data-step="1">1. Vector [x; y]</button>
+            <button type="button" class="btn btn-outline" data-step="2">2. Add &icirc; = [1; 0]</button>
+            <button type="button" class="btn btn-outline" data-step="3">3. Add &jcirc; = [0; 1]</button>
+            <button type="button" class="btn btn-outline" data-step="4">4. Matrix [1,0; 0,1]</button>
+          </div>
+
+          <div id="buildStepInfo" class="info-panel"></div>
+
+          <button id="buildResetBtn" type="button" class="btn btn-outline">Reset Unit Square</button>
+        </div>
+
+        <div class="graph-stage">
+          <div class="formula-readout math-font">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+              <div>
+                <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:#c7d2fe; margin-bottom:6px;">Live 2&times;2 Matrix (Columns = Basis Arrows)</div>
+                <span class="mat-inline">
+                  <span class="mat-grid-2x2">
+                    <span id="buildA" class="col-i">1</span>
+                    <span id="buildB" class="col-j">0</span>
+                    <span id="buildC" class="col-i">0</span>
+                    <span id="buildD" class="col-j">1</span>
+                  </span>
+                </span>
+              </div>
+              <div style="font-family:var(--font-sans); font-size:0.82rem; font-weight:700; color:#e2e8f0; line-height:1.45;">
+                <div><span class="col-i">&#9679; Col 1</span> = &icirc; tip</div>
+                <div><span class="col-j">&#9679; Col 2</span> = &jcirc; tip</div>
+              </div>
+            </div>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="buildCanvas"></canvas>
+            <div class="canvas-hint" id="buildCanvasHint">Purple arrow = vector [2; 1]</div>
+          </div>
+          <div class="legend-bar">
+            <span><span class="legend-dot" style="background:#0d9488;"></span>Col 1: &icirc; = [1; 0]</span>
+            <span><span class="legend-dot" style="background:#e11d48;"></span>Col 2: &jcirc; = [0; 1]</span>
+            <span><span class="legend-dot" style="background:#7c3aed;"></span>Sample Vector [2; 1]</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: SCALING, ROTATING & FLIPPING WITH NEGATIVE SIGNS         -->
+    <!-- =================================================================== -->
+    <section id="sec-transform" class="card">
+      <h2 class="section-title"><span class="step-num">3</span> Scaling, Rotating &amp; Flipping the Grid</h2>
+      <p style="margin:6px 0 14px; font-size:0.88rem; color:var(--text-muted);">
+        Watch how changing the numbers in a 2&times;2 matrix stretches (scales), spins (rotates), or flips the entire coordinate plane!
+      </p>
+
+      <div class="split-grid">
+        <div>
+          <div class="btn-row" id="transformModeBtns">
+            <button type="button" class="btn btn-outline active" data-mode="scale">1. Scaling (Stretch)</button>
+            <button type="button" class="btn btn-outline" data-mode="rotate">2. Rotating (Spin)</button>
+            <button type="button" class="btn btn-outline" data-mode="flip">3. Flipping (Negative Signs)</button>
+          </div>
+
+          <!-- MODE A: SCALING -->
+          <div id="panelScale">
+            <div class="info-panel">
+              <strong>Scaling Matrix:</strong> Put numbers on the main diagonal to stretch or shrink horizontally (<span class="col-i">s<sub>x</sub></span>) and vertically (<span class="col-j">s<sub>y</sub></span>) without rotating.
+            </div>
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="col-i">Horizontal Scale (s<sub>x</sub>)</span>
+                <span id="scaleXVal" class="math-font col-i">2.0</span>
+              </div>
+              <input id="scaleXSlider" type="range" min="0.5" max="3" step="0.5" value="2" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="col-j">Vertical Scale (s<sub>y</sub>)</span>
+                <span id="scaleYVal" class="math-font col-j">1.5</span>
+              </div>
+              <input id="scaleYSlider" type="range" min="0.5" max="3" step="0.5" value="1.5" />
+            </div>
+          </div>
+
+          <!-- MODE B: ROTATING -->
+          <div id="panelRotate" class="hidden">
+            <div class="info-panel">
+              <strong>Rotation Matrix:</strong> Spin the entire grid counterclockwise by angle <strong>&theta;</strong>! Notice that <span class="col-i">&icirc;</span> lands at <code>[cos &theta;; sin &theta;]</code> and <span class="col-j">&jcirc;</span> lands at <code>[-sin &theta;; cos &theta;]</code>. The square never changes size!
+            </div>
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span>Rotation Angle (&theta;)</span>
+                <span id="rotDegVal" class="math-font" style="color:var(--indigo-700);">90&deg;</span>
+              </div>
+              <input id="rotDegSlider" type="range" min="0" max="360" step="15" value="90" />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline rot-snap" data-deg="0" style="padding:6px 11px; font-size:0.76rem;">0&deg;</button>
+              <button type="button" class="btn btn-outline rot-snap" data-deg="45" style="padding:6px 11px; font-size:0.76rem;">45&deg;</button>
+              <button type="button" class="btn btn-outline rot-snap" data-deg="90" style="padding:6px 11px; font-size:0.76rem;">90&deg;</button>
+              <button type="button" class="btn btn-outline rot-snap" data-deg="180" style="padding:6px 11px; font-size:0.76rem;">180&deg;</button>
+              <button type="button" class="btn btn-outline rot-snap" data-deg="270" style="padding:6px 11px; font-size:0.76rem;">270&deg;</button>
+            </div>
+          </div>
+
+          <!-- MODE C: FLIPPING WITH NEGATIVE SIGNS -->
+          <div id="panelFlip" class="hidden">
+            <div class="info-panel">
+              <strong>Flipping with Negative Signs:</strong> Putting a <strong>negative sign</strong> on a basis vector points it in the opposite direction &mdash; flipping the coordinate plane like turning a sheet of paper over! Watch the unit square turn <strong style="color:var(--rose-600);">rose-red</strong> when orientation flips.
+            </div>
+            <div class="btn-row" id="flipPresetBtns">
+              <button type="button" class="btn btn-outline active" data-flip="y">Flip across y-axis [-1,0; 0,1]</button>
+              <button type="button" class="btn btn-outline" data-flip="x">Flip across x-axis [1,0; 0,-1]</button>
+              <button type="button" class="btn btn-outline" data-flip="both">Flip Both [-1,0; 0,-1] (180&deg;)</button>
+              <button type="button" class="btn btn-outline" data-flip="swap">Swap Axes [0,1; 1,0] (y = x)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="graph-stage">
+          <div class="formula-readout math-font">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+              <div>
+                <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:#c7d2fe; margin-bottom:6px;">Current Transformation Matrix</div>
+                <span class="mat-inline">
+                  <span class="mat-grid-2x2">
+                    <span id="tfA" class="col-i">2</span>
+                    <span id="tfB" class="col-j">0</span>
+                    <span id="tfC" class="col-i">0</span>
+                    <span id="tfD" class="col-j">1.5</span>
+                  </span>
+                </span>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:#c7d2fe;">Orientation</div>
+                <div id="tfOrientReadout" style="font-size:1.1rem; font-weight:800; color:#5eead4; margin-top:4px;">Preserved (+)</div>
+              </div>
+            </div>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="transformCanvas"></canvas>
+            <div class="canvas-hint">Faded gray = original grid &bull; Colored = transformed grid</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: MATRIX MULTIPLICATION & THE IDENTITY MATRIX              -->
+    <!-- =================================================================== -->
+    <section id="sec-multiply" class="card">
+      <h2 class="section-title"><span class="step-num">4</span> Matrix Multiplication &amp; The Identity Matrix</h2>
+
+      <div class="def-banner">
+        <div class="def-banner-title">What Matrix Multiplication Means</div>
+        <p class="def-banner-text">
+          Multiplying a matrix <strong>A</strong> by a vector
+          <span class="col-v"><strong>v</strong> = <span class="mat-inline"><span class="mat-grid-2x1"><span>x</span><span>y</span></span></span></span>
+          asks: <em>&ldquo;If the grid transforms by <strong>A</strong>, where does vector <strong>v</strong> land?&rdquo;</em><br />
+          Formula:
+          <span class="mat-inline"><span class="mat-grid-2x2"><span class="col-i">a</span><span class="col-j">b</span><span class="col-i">c</span><span class="col-j">d</span></span></span>
+          <span class="mat-inline col-v"><span class="mat-grid-2x1"><span>x</span><span>y</span></span></span>
+          = <span class="col-v">x</span><span class="mat-inline col-i"><span class="mat-grid-2x1"><span>a</span><span>c</span></span></span>
+          + <span class="col-v">y</span><span class="mat-inline col-j"><span class="mat-grid-2x1"><span>b</span><span>d</span></span></span>
+          = <span class="mat-inline"><span class="mat-grid-2x1"><span>ax + by</span><span>cx + dy</span></span></span>.
+        </p>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--text-light); margin-bottom:8px;">
+            1. Choose a Matrix A (Start with the Identity Matrix!):
+          </div>
+          <div class="btn-row" id="mulMatrixBtns">
+            <button type="button" class="btn btn-outline active" data-mat="identity">Identity [1,0; 0,1]</button>
+            <button type="button" class="btn btn-outline" data-mat="scale">Scale [2,0; 0,1.5]</button>
+            <button type="button" class="btn btn-outline" data-mat="rot90">Rotate 90&deg; [0,-1; 1,0]</button>
+            <button type="button" class="btn btn-outline" data-mat="flipY">Flip y-axis [-1,0; 0,1]</button>
+            <button type="button" class="btn btn-outline" data-mat="shear">Shear [1,1; 0,1]</button>
+          </div>
+
+          <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--text-light); margin-bottom:6px;">
+            2. Choose an Input Vector <span class="col-v">v = [x; y]</span>:
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-label-row"><span class="col-v">x</span><span id="mulVxVal" class="math-font col-v">2</span></div>
+              <input id="mulVxSlider" type="range" min="-3" max="3" step="1" value="2" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-label-row"><span class="col-v">y</span><span id="mulVyVal" class="math-font col-v">1</span></div>
+              <input id="mulVySlider" type="range" min="-3" max="3" step="1" value="1" />
+            </div>
+          </div>
+
+          <div id="mulNoteBox" class="info-panel" style="margin-top:12px;">
+            <strong>The Identity Matrix I:</strong> Just like multiplying any number by <strong>1</strong> changes nothing, multiplying any vector by <strong>I = [1,0; 0,1]</strong> leaves it untouched: <strong>I &middot; v = v</strong>!
+          </div>
+
+          <div style="margin-top:12px;">
+            <button id="replayMulAnimBtn" type="button" class="btn btn-primary">Replay Grid Animation</button>
+          </div>
+        </div>
+
+        <div class="graph-stage">
+          <div class="formula-readout mul-readout math-font">
+            <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:#c7d2fe; margin-bottom:8px;">Live Multiplication: A &middot; v</div>
+            <div id="mulCalculationBox"></div>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="mulCanvas"></canvas>
+            <div class="canvas-hint">Dashed purple = original v &bull; Solid purple = result A&middot;v</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: DETERMINANT OF A MATRIX AS AREA                          -->
+    <!-- =================================================================== -->
+    <section id="sec-det" class="card">
+      <h2 class="section-title"><span class="step-num">5</span> The Determinant: Area Scaling Factor</h2>
+
+      <div class="def-banner">
+        <div class="def-banner-title">Geometric Meaning of the Determinant</div>
+        <p class="def-banner-text">
+          The <strong>determinant</strong> of
+          <span class="mat-inline"><span class="mat-grid-2x2"><span class="col-i">a</span><span class="col-j">b</span><span class="col-i">c</span><span class="col-j">d</span></span></span>
+          is <strong>det(A) = ad &minus; bc</strong>. It tells you how much the transformation multiplies <strong>area</strong>!
+          Since the original unit square has <strong>Area = 1</strong>, the shaded transformed parallelogram has <strong>Area = |det(A)|</strong>.
+        </p>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <div class="btn-row" id="detPresetBtns">
+            <button type="button" class="btn btn-outline active" data-det="2,0,0,3">Scale 2&times;3 (det = 6)</button>
+            <button type="button" class="btn btn-outline" data-det="1,1,0,1">Shear (det = 1)</button>
+            <button type="button" class="btn btn-outline" data-det="-2,0,0,2">Flipped (det = &minus;4)</button>
+            <button type="button" class="btn btn-outline" data-det="2,1,2,1">Squished Flat! (det = 0)</button>
+          </div>
+
+          <div class="info-panel" id="detExplainBox">
+            Drag the <span class="col-i"><strong>teal</strong></span> or <span class="col-j"><strong>rose</strong></span> arrow tips directly on the grid to reshape the parallelogram and watch <strong>det(A) = ad &minus; bc</strong> update live!
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; font-size:0.77rem;">
+            <div style="background:var(--teal-50); border:1px solid var(--teal-200); border-radius:var(--radius-sm); padding:9px;">
+              <strong style="color:var(--teal-700);">det &gt; 0</strong><br />Normal orientation; area scaled by det.
+            </div>
+            <div style="background:var(--rose-50); border:1px solid var(--rose-200); border-radius:var(--radius-sm); padding:9px;">
+              <strong style="color:var(--rose-700);">det &lt; 0</strong><br />Grid was flipped! Area = |det|.
+            </div>
+            <div style="background:var(--amber-50); border:1px solid var(--amber-200); border-radius:var(--radius-sm); padding:9px;">
+              <strong style="color:var(--amber-900);">det = 0</strong><br />Squished flat onto a line (Area = 0).
+            </div>
+          </div>
+        </div>
+
+        <div class="graph-stage">
+          <div class="formula-readout math-font">
+            <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:#c7d2fe; margin-bottom:6px;">Live Determinant &amp; Shaded Area</div>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
+              <span style="font-size:1.2rem; font-weight:800;">det</span>
+              <span class="mat-inline">
+                <span class="mat-grid-2x2">
+                  <span id="detA" class="col-i">2</span>
+                  <span id="detB" class="col-j">0</span>
+                  <span id="detC" class="col-i">0</span>
+                  <span id="detD" class="col-j">3</span>
+                </span>
+              </span>
+              <span style="font-size:1.1rem;">= <span id="detFormulaSteps">(2)(3) &minus; (0)(0)</span> = <strong id="detResultVal" style="font-size:1.65rem; color:#5eead4;">6</strong></span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:16px; font-size:0.95rem; border-top:1px solid rgba(255,255,255,0.18); padding-top:8px;">
+              <span>Shaded Area: <strong id="detAreaVal" style="color:#fde047;">6 sq units</strong></span>
+              <span>Orientation: <strong id="detSignMeaning" style="color:#5eead4;">Preserved (Positive)</strong></span>
+            </div>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="detCanvas"></canvas>
+            <div class="canvas-hint">Drag the teal &amp; rose dots &bull; Snaps to integers</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 6: PRACTICE CHALLENGES (8 PROBLEMS -> UNLOCK TOKEN AT 6)    -->
+    <!-- =================================================================== -->
+    <section id="sec-practice" class="card">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <h2 class="section-title"><span class="step-num">6</span> Mastery Practice Challenges</h2>
+        <span id="pracProgressTag" style="font-size:0.78rem; font-weight:800; color:var(--indigo-700); background:var(--indigo-50); padding:5px 12px; border-radius:999px;">0 / 8 Solved</span>
+      </div>
+      <p style="margin:0 0 14px; font-size:0.88rem; color:var(--text-muted);">
+        Apply what you discovered about basis columns, scaling, rotations, negative flips, matrix multiplication, and determinants. Solve <strong>6 challenges</strong> to light the Pink Candle and unlock Dr. Swick&rsquo;s Grade Token!
+      </p>
+
+      <div id="pracDots" class="q-dots"></div>
+
+      <div class="split-grid">
+        <div>
+          <div class="canvas-shell">
+            <canvas id="pracCanvas"></canvas>
+            <div class="canvas-hint" id="pracCanvasHint">Visualizing the transformation</div>
+          </div>
+        </div>
+
+        <div>
+          <div id="pracTitle" style="font-family:var(--font-serif); font-size:1.18rem; font-weight:700; color:var(--indigo-950); margin-bottom:6px;"></div>
+          <div id="pracPrompt" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;"></div>
+
+          <!-- Dynamic Input Area (Multiple Choice, 2x2 Matrix, 2x1 Vector, or Number) -->
+          <div id="pracInputArea" style="margin-bottom:16px;"></div>
+
+          <div style="display:flex; gap:10px;">
+            <button id="checkPracBtn" type="button" class="btn btn-primary btn-full">Check Answer</button>
+            <button id="nextPracBtn" type="button" class="btn btn-emerald btn-full hidden">Next Challenge &rarr;</button>
+          </div>
+
+          <div id="pracFeedback" class="feedback-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 7: SUBMIT TO DR. SWICK (Unlocked at 6+ Correct Solutions)   -->
+    <!-- =================================================================== -->
+    <section id="submissionCard" class="card hidden">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--bg-subtle);">
+        <div>
+          <div class="eyebrow" style="color:var(--advent-pink);"><span class="eyebrow-dot" style="background:var(--advent-pink);"></span> Third Week of Advent Mastery</div>
+          <h2 style="margin:0; font-family:var(--font-serif); font-size:1.6rem;">Submit to Dr. Swick</h2>
+          <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);">
+            <strong>Step 1:</strong> Enter your name &rarr; <strong>Step 2:</strong> Copy your Grade Token &rarr; <strong>Step 3:</strong> Paste it into Dr. Swick&rsquo;s form below and submit.
+          </p>
+        </div>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSc0W7fmAdq4aqdj7EnpHUwUtPaEytTZEi2zrik5QBsSMHIIvw/viewform" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration:none;">
+          Open Form in New Tab &#8599;
+        </a>
+      </div>
+
+      <div style="margin-top:16px; max-width:420px;">
+        <label for="studentNameInput" style="display:block; font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:4px;">Student Name (Attached to Token)</label>
+        <input id="studentNameInput" type="text" placeholder="Last, First (e.g., Smith, Alex)" style="font-family:var(--font-sans); font-weight:600;" />
+      </div>
+
+      <div class="stat-badges">
+        <div class="stat-badge">Status: <strong style="color:var(--advent-pink);">&#128367;&#65039; Pink Candle Mastery</strong></div>
+        <div class="stat-badge math-font">Solved / Attempted: <strong id="statScoreValue">0 / 0</strong></div>
+        <div class="stat-badge math-font">Time Elapsed: <strong id="statTimeValue">0m 00s</strong></div>
+      </div>
+
+      <div class="token-box">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="display:inline-block; padding:4px 10px; border-radius:999px; background:linear-gradient(90deg,var(--advent-purple),var(--advent-pink)); color:#ffffff; font-size:0.72rem; font-weight:800; text-transform:uppercase;">Matrices Grade Token</span>
+            <span style="font-size:0.78rem; font-weight:700; color:#831843;">Everyone loves the pink candle!</span>
+          </div>
+          <button id="copyTokenBtn" type="button" class="btn btn-pink" style="padding:7px 14px; font-size:0.78rem;">Copy Token</button>
+        </div>
+        <textarea id="gradeTokenOutput" readonly rows="3"></textarea>
+
+        <details class="decoder-box">
+          <summary>Verify / Decode Token (Preview)</summary>
+          <div style="margin-top:10px;">
+            <div style="font-size:0.68rem; font-weight:800; text-transform:uppercase; color:var(--text-light);">Raw Decoded Payload (via atob)</div>
+            <pre id="decodedRawPayload" class="decoded-raw"></pre>
+            <div class="table-wrap">
+              <table class="styled-table">
+                <thead>
+                  <tr>
+                    <th>Q#</th>
+                    <th>Status</th>
+                    <th>Attempts</th>
+                    <th>Topic / Answer</th>
+                  </tr>
+                </thead>
+                <tbody id="decBreakdownBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div style="margin-top:20px;">
+        <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-light); margin-bottom:6px;">Dr. Swick&rsquo;s Submission Form</div>
+        <div class="form-frame-wrap">
+          <iframe
+            src="https://docs.google.com/forms/d/e/1FAIpQLSc0W7fmAdq4aqdj7EnpHUwUtPaEytTZEi2zrik5QBsSMHIIvw/viewform?embedded=true"
+            width="100%"
+            height="720"
+            frameborder="0"
+            marginheight="0"
+            marginwidth="0"
+            title="Dr. Swick Matrices Discovery Submission Form"
+            style="display:block; width:100%;"
+          >Loading&hellip;</iframe>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- THIRD WEEK OF ADVENT MODAL ("Everyone loves the pink candle!")        -->
+  <!-- ===================================================================== -->
+  <div id="adventModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-advent-bar"></div>
+
+      <!-- Custom Illustrated Third Week of Advent Wreath SVG -->
+      <div class="wreath-wrap">
+        <svg viewBox="0 0 280 210" style="width:100%; height:100%;" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Third Week of Advent Wreath with Glowing Pink Candle">
+          <!-- Warm Pink Glow Behind the Gaudete Candle -->
+          <circle cx="172" cy="52" r="40" fill="#FBCFE8" class="glow-anim" style="transform-origin:172px 52px;" />
+
+          <!-- Evergreen Wreath Ring -->
+          <ellipse cx="140" cy="158" rx="108" ry="30" fill="#065F46" />
+          <ellipse cx="140" cy="155" rx="96" ry="23" fill="#047857" />
+          <ellipse cx="140" cy="154" rx="68" ry="13" fill="#ECFDF5" opacity="0.22" />
+
+          <!-- Holly Berries -->
+          <circle cx="52" cy="160" r="4" fill="#E11D48" />
+          <circle cx="60" cy="165" r="3.5" fill="#F43F5E" />
+          <circle cx="136" cy="176" r="4" fill="#E11D48" />
+          <circle cx="145" cy="178" r="3.5" fill="#F43F5E" />
+          <circle cx="222" cy="161" r="4" fill="#E11D48" />
+          <circle cx="215" cy="167" r="3.5" fill="#F43F5E" />
+
+          <!-- Candle 1: Purple (Lit) -->
+          <rect x="64" y="88" width="24" height="66" rx="5" fill="#7C3AED" stroke="#5B21B6" stroke-width="1.5" />
+          <ellipse cx="76" cy="88" rx="12" ry="3.5" fill="#A78BFA" />
+          <line x1="76" y1="88" x2="76" y2="80" stroke="#1E293B" stroke-width="2" />
+          <g class="flame-anim" style="transform-origin:76px 76px;">
+            <path d="M76 58 C82 68 83 76 76 80 C69 76 70 68 76 58 Z" fill="#F59E0B" />
+            <path d="M76 66 C79 71 79.5 76 76 78.5 C72.5 76 73 71 76 66 Z" fill="#FEF08A" />
+          </g>
+
+          <!-- Candle 2: Purple (Lit) -->
+          <rect x="110" y="76" width="24" height="78" rx="5" fill="#6D28D9" stroke="#4C1D95" stroke-width="1.5" />
+          <ellipse cx="122" cy="76" rx="12" ry="3.5" fill="#8B5CF6" />
+          <line x1="122" y1="76" x2="122" y2="68" stroke="#1E293B" stroke-width="2" />
+          <g class="flame-anim" style="animation-delay:0.25s; transform-origin:122px 64px;">
+            <path d="M122 46 C128 56 129 64 122 68 C115 64 116 56 122 46 Z" fill="#F59E0B" />
+            <path d="M122 54 C125 59 125.5 64 122 66.5 C118.5 64 119 59 122 54 Z" fill="#FEF08A" />
+          </g>
+
+          <!-- Candle 3: PINK / ROSE (Week 3 - Gaudete Sunday - Brightly Lit!) -->
+          <rect x="158" y="62" width="28" height="94" rx="6" fill="#EC4899" stroke="#BE185D" stroke-width="1.8" />
+          <ellipse cx="172" cy="62" rx="14" ry="4" fill="#F9A8D4" />
+          <line x1="172" y1="62" x2="172" y2="52" stroke="#1E293B" stroke-width="2.2" />
+          <g class="flame-anim" style="animation-delay:0.1s; transform-origin:172px 48px;">
+            <path d="M172 24 C181 38 182 48 172 53 C162 48 163 38 172 24 Z" fill="#F59E0B" />
+            <path d="M172 34 C176.5 42 177 48 172 51 C167 48 167.5 42 172 34 Z" fill="#FEF9C3" />
+          </g>
+
+          <!-- Candle 4: Purple (Unlit) -->
+          <rect x="206" y="92" width="24" height="62" rx="5" fill="#7C3AED" stroke="#5B21B6" stroke-width="1.5" opacity="0.88" />
+          <ellipse cx="218" cy="92" rx="12" ry="3.5" fill="#A78BFA" />
+          <line x1="218" y1="92" x2="218" y2="85" stroke="#334155" stroke-width="2" />
+
+          <!-- Sparkles -->
+          <path d="M142 30 L144 35 L149 37 L144 39 L142 44 L140 39 L135 37 L140 35 Z" fill="#EC4899" />
+          <path d="M204 28 L206 33 L211 35 L206 37 L204 42 L202 37 L197 35 L202 33 Z" fill="#F59E0B" />
+        </svg>
+      </div>
+
+      <span style="display:inline-block; padding:4px 12px; border-radius:999px; background:#fce7f3; color:#9d174d; font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">
+        Third Week of Advent Celebration
+      </span>
+      <h2 style="margin:8px 0 8px; font-family:var(--font-serif); font-size:1.85rem; color:var(--text-main);">
+        Everyone loves the pink candle!
+      </h2>
+      <p style="margin:0 0 18px; font-size:0.9rem; color:var(--text-muted);">
+        Joyful job! You mastered matrices as grid transformations, matrix multiplication, and determinants as area. Your Grade Token is ready for Dr. Swick!
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="modalClaimTokenBtn" type="button" class="btn btn-pink btn-full">&#128367;&#65039; Claim Grade Token &amp; Submit</button>
+        <button id="modalKeepExploringBtn" type="button" class="btn btn-outline btn-full">Keep Exploring</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (2D Animated Linear Transformation Engine)          -->
+  <!-- ===================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      const MASTERY_GOAL = 6;
+      const $ = (id) => document.getElementById(id);
+
+      function fmtNum(n) {
+        const rounded = Math.round(n * 100) / 100;
+        return Object.is(rounded, -0) ? '0' : String(rounded);
+      }
+
+      // =====================================================================
+      // 1. REUSABLE 2D MATRIX GRID TRANSFORMATION CANVAS RENDERER
+      //    Draws original grid, transformed grid, shaded unit square,
+      //    basis arrows (i-hat, j-hat), optional vector v, and draggable tips.
+      // =====================================================================
+      function createMatrixCanvas(canvasEl, options = {}) {
+        const ctx = canvasEl.getContext('2d');
+        const range = options.range || 5;
+
+        const view = {
+          // Current displayed matrix [a, b; c, d]
+          mat: [1, 0, 0, 1],
+          targetMat: [1, 0, 0, 1],
+          startMat: [1, 0, 0, 1],
+          animStart: 0,
+          animDur: 0,
+          animId: null,
+
+          showI: true,
+          showJ: true,
+          showSquare: true,
+          showTransformedGrid: true,
+          sampleVec: null,       // [x, y] to transform with mat
+          showOriginalVec: false,
+          draggable: Boolean(options.draggable),
+          onDragChange: options.onDragChange || null,
+          draggingCol: null,     // 'i' or 'j'
+        };
+
+        function getMetrics(allowResize = false) {
+          const rect = canvasEl.getBoundingClientRect();
+          const w = Math.max(240, Math.round(rect.width));
+          const h = Math.max(240, Math.round(rect.height || rect.width));
+          const size = Math.min(w, h);
+          const dpr = window.devicePixelRatio || 1;
+          if (allowResize) {
+            const targetW = Math.round(w * dpr);
+            const targetH = Math.round(h * dpr);
+            if (canvasEl.width !== targetW || canvasEl.height !== targetH) {
+              canvasEl.width = targetW;
+              canvasEl.height = targetH;
+            }
+          }
+          const pad = 26;
+          const step = (size - pad * 2) / (range * 2);
+          return { w, h, size, dpr, pad, step, cx: w / 2, cy: h / 2 };
+        }
+
+        function toPx(x, y, m) {
+          return { px: m.cx + x * m.step, py: m.cy - y * m.step };
+        }
+
+        function toMath(px, py, m) {
+          return { x: (px - m.cx) / m.step, y: (m.cy - py) / m.step };
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, width, dashed = false) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = width;
+          ctx.lineCap = 'round';
+          if (dashed) ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          const angle = Math.atan2(y2 - y1, x2 - x1);
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          if (len > 8) {
+            ctx.setLineDash([]);
+            const head = 9;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - head * Math.cos(angle - 0.42), y2 - head * Math.sin(angle - 0.42));
+            ctx.lineTo(x2 - head * Math.cos(angle + 0.42), y2 - head * Math.sin(angle + 0.42));
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function draw() {
+          const m = getMetrics(true);
+          ctx.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+          ctx.clearRect(0, 0, m.w, m.h);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, m.w, m.h);
+
+          const [a, b, c, d] = view.mat;
+          const det = a * d - b * c;
+
+          // 1. Original faint background grid
+          ctx.save();
+          for (let i = -range; i <= range; i++) {
+            ctx.strokeStyle = i === 0 ? '#cbd5e1' : '#f1f5f9';
+            ctx.lineWidth = i === 0 ? 1.8 : 1;
+            const p1 = toPx(i, -range, m), p2 = toPx(i, range, m);
+            ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+
+            const q1 = toPx(-range, i, m), q2 = toPx(range, i, m);
+            ctx.beginPath(); ctx.moveTo(q1.px, q1.py); ctx.lineTo(q2.px, q2.py); ctx.stroke();
+          }
+          ctx.restore();
+
+          // 2. Transformed grid lines (clipped to canvas)
+          if (view.showTransformedGrid) {
+            ctx.save();
+            const ext = range + 4;
+            for (let k = -ext; k <= ext; k++) {
+              ctx.strokeStyle = k === 0 ? '#64748b' : 'rgba(79, 70, 229, 0.17)';
+              ctx.lineWidth = k === 0 ? 1.8 : 1.1;
+
+              // Image of vertical line x = k
+              const v1 = toPx(a * k - b * ext, c * k - d * ext, m);
+              const v2 = toPx(a * k + b * ext, c * k + d * ext, m);
+              ctx.beginPath(); ctx.moveTo(v1.px, v1.py); ctx.lineTo(v2.px, v2.py); ctx.stroke();
+
+              // Image of horizontal line y = k
+              const h1 = toPx(-a * ext + b * k, -c * ext + d * k, m);
+              const h2 = toPx(a * ext + b * k, c * ext + d * k, m);
+              ctx.beginPath(); ctx.moveTo(h1.px, h1.py); ctx.lineTo(h2.px, h2.py); ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // 3. Axis numbers
+          ctx.save();
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
+          for (let i = -range; i <= range; i++) {
+            if (i === 0) continue;
+            const xp = toPx(i, 0, m);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(String(i), xp.px, m.cy + 4);
+
+            const yp = toPx(0, i, m);
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(i), m.cx - 5, yp.py);
+          }
+          ctx.restore();
+
+          // 4. Ghost original unit square + Shaded transformed unit square
+          const O = toPx(0, 0, m);
+          if (view.showSquare) {
+            // Original ghost 1x1 square
+            const g1 = toPx(1, 0, m), g2 = toPx(1, 1, m), g3 = toPx(0, 1, m);
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(O.px, O.py); ctx.lineTo(g1.px, g1.py);
+            ctx.lineTo(g2.px, g2.py); ctx.lineTo(g3.px, g3.py);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+
+            // Transformed parallelogram
+            const t1 = toPx(a, c, m);
+            const t2 = toPx(a + b, c + d, m);
+            const t3 = toPx(b, d, m);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(O.px, O.py);
+            ctx.lineTo(t1.px, t1.py);
+            ctx.lineTo(t2.px, t2.py);
+            ctx.lineTo(t3.px, t3.py);
+            ctx.closePath();
+            if (Math.abs(det) < 0.01) {
+              ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+              ctx.strokeStyle = '#d97706';
+            } else if (det > 0) {
+              ctx.fillStyle = 'rgba(20, 184, 166, 0.22)';
+              ctx.strokeStyle = '#0d9488';
+            } else {
+              ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+              ctx.strokeStyle = '#e11d48';
+            }
+            ctx.lineWidth = 1.8;
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 5. Optional sample vector v (original + transformed)
+          if (view.sampleVec) {
+            const [vx, vy] = view.sampleVec;
+            if (view.showOriginalVec) {
+              const origTip = toPx(vx, vy, m);
+              drawArrow(O.px, O.py, origTip.px, origTip.py, '#a78bfa', 2.2, true);
+            }
+            const tx = a * vx + b * vy;
+            const ty = c * vx + d * vy;
+            const resTip = toPx(tx, ty, m);
+            drawArrow(O.px, O.py, resTip.px, resTip.py, '#7c3aed', 3.4, false);
+
+            // Label result point
+            ctx.save();
+            ctx.fillStyle = '#5b21b6';
+            ctx.font = '700 11px ui-monospace, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`(${fmtNum(tx)}, ${fmtNum(ty)})`, resTip.px + 7, resTip.py - 6);
+            ctx.restore();
+          }
+
+          // 6. Basis vectors i-hat (Col 1) and j-hat (Col 2)
+          if (view.showI) {
+            const iTip = toPx(a, c, m);
+            drawArrow(O.px, O.py, iTip.px, iTip.py, '#0d9488', 3.4, false);
+            if (view.draggable) {
+              ctx.beginPath();
+              ctx.arc(iTip.px, iTip.py, 7, 0, Math.PI * 2);
+              ctx.fillStyle = '#0d9488';
+              ctx.fill();
+              ctx.lineWidth = 2.2;
+              ctx.strokeStyle = '#ffffff';
+              ctx.stroke();
+            }
+          }
+          if (view.showJ) {
+            const jTip = toPx(b, d, m);
+            drawArrow(O.px, O.py, jTip.px, jTip.py, '#e11d48', 3.4, false);
+            if (view.draggable) {
+              ctx.beginPath();
+              ctx.arc(jTip.px, jTip.py, 7, 0, Math.PI * 2);
+              ctx.fillStyle = '#e11d48';
+              ctx.fill();
+              ctx.lineWidth = 2.2;
+              ctx.strokeStyle = '#ffffff';
+              ctx.stroke();
+            }
+          }
+        }
+
+        function animateTo(nextMat, duration = 480) {
+          if (view.animId) cancelAnimationFrame(view.animId);
+          view.startMat = [...view.mat];
+          view.targetMat = [...nextMat];
+          view.animStart = performance.now();
+          view.animDur = duration;
+
+          function tick(now) {
+            const rawT = Math.min(1, (now - view.animStart) / view.animDur);
+            const t = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+            view.mat = [
+              view.startMat[0] + (view.targetMat[0] - view.startMat[0]) * t,
+              view.startMat[1] + (view.targetMat[1] - view.startMat[1]) * t,
+              view.startMat[2] + (view.targetMat[2] - view.startMat[2]) * t,
+              view.startMat[3] + (view.targetMat[3] - view.startMat[3]) * t,
+            ];
+            draw();
+            if (rawT < 1) {
+              view.animId = requestAnimationFrame(tick);
+            } else {
+              view.mat = [...view.targetMat];
+              view.animId = null;
+              draw();
+            }
+          }
+          view.animId = requestAnimationFrame(tick);
+        }
+
+        // Draggable handles for i-hat and j-hat
+        if (view.draggable) {
+          canvasEl.style.cursor = 'grab';
+          canvasEl.addEventListener('pointerdown', (e) => {
+            if (!view.draggable) return;
+            const rect = canvasEl.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            const m = getMetrics(false);
+            const iTip = toPx(view.mat[0], view.mat[2], m);
+            const jTip = toPx(view.mat[1], view.mat[3], m);
+            const di = Math.hypot(px - iTip.px, py - iTip.py);
+            const dj = Math.hypot(px - jTip.px, py - jTip.py);
+
+            if (view.showI && di <= 24 && (!view.showJ || di <= dj)) {
+              view.draggingCol = 'i';
+            } else if (view.showJ && dj <= 24) {
+              view.draggingCol = 'j';
+            }
+            if (view.draggingCol) {
+              e.preventDefault();
+              canvasEl.style.cursor = 'grabbing';
+              if (canvasEl.setPointerCapture) {
+                try { canvasEl.setPointerCapture(e.pointerId); } catch (_) {}
+              }
+            }
+          });
+
+          canvasEl.addEventListener('pointermove', (e) => {
+            if (!view.draggingCol) return;
+            e.preventDefault();
+            const rect = canvasEl.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            const m = getMetrics(false);
+            const pt = toMath(px, py, m);
+            const snapX = Math.max(-range + 1, Math.min(range - 1, Math.round(pt.x)));
+            const snapY = Math.max(-range + 1, Math.min(range - 1, Math.round(pt.y)));
+
+            if (view.draggingCol === 'i') {
+              view.mat[0] = snapX;
+              view.mat[2] = snapY;
+            } else {
+              view.mat[1] = snapX;
+              view.mat[3] = snapY;
+            }
+            draw();
+            if (view.onDragChange) view.onDragChange([...view.mat]);
+          });
+
+          const endDrag = () => {
+            view.draggingCol = null;
+            canvasEl.style.cursor = 'grab';
+          };
+          canvasEl.addEventListener('pointerup', endDrag);
+          canvasEl.addEventListener('pointercancel', endDrag);
+        }
+
+        view.draw = draw;
+        view.animateTo = animateTo;
+        return view;
+      }
+
+      // =====================================================================
+      // 1B. SECTION 1: COMPASS VECTOR INTRO CANVAS (1D North/South -> 2D [x; y])
+      // =====================================================================
+      const VEC_STEP_COPY = {
+        1: `<strong>1. Start with One Arrow &mdash; North &amp; South (1D):</strong> Imagine a compass pointing <strong>North</strong>. Going <strong>South</strong> is just <em>negative North</em> (for example, <code>-3</code> means 3 steps South). Try sliding or dragging the arrow: with only one direction, you are stuck on a single vertical line!`,
+        2: `<strong>2. Add a Second Direction &mdash; East &amp; West (2D):</strong> To reach anywhere on a flat 2D map, we need a second arrow pointing <strong>East</strong> (where <strong>West</strong> is <em>negative East</em>). Now we can walk East/West first, then North/South!`,
+        3: `<strong>3. Play with [x; y] Column Vectors:</strong> We pack those two compass instructions into a vertical column <span class="mat-inline col-v"><span class="mat-grid-2x1"><span>x</span><span>y</span></span></span>: the <strong>top number (x)</strong> is East/West, and the <strong>bottom number (y)</strong> is North/South. Drag the purple tip anywhere on the grid or test the compass presets!`,
+      };
+
+      function createCompassVectorCanvas(canvasEl, onVecChange) {
+        const ctx = canvasEl.getContext('2d');
+        const range = 4;
+        const state = {
+          step: 1,
+          vx: 0,
+          vy: 2,
+          dragging: false,
+        };
+
+        function getMetrics(allowResize = false) {
+          const rect = canvasEl.getBoundingClientRect();
+          const w = Math.max(240, Math.round(rect.width));
+          const h = Math.max(240, Math.round(rect.height || rect.width));
+          const size = Math.min(w, h);
+          const dpr = window.devicePixelRatio || 1;
+          if (allowResize) {
+            const targetW = Math.round(w * dpr);
+            const targetH = Math.round(h * dpr);
+            if (canvasEl.width !== targetW || canvasEl.height !== targetH) {
+              canvasEl.width = targetW;
+              canvasEl.height = targetH;
+            }
+          }
+          const pad = 34;
+          const stepPx = (size - pad * 2) / (range * 2);
+          return { w, h, dpr, stepPx, cx: w / 2, cy: h / 2 };
+        }
+
+        function toPx(x, y, m) {
+          return { px: m.cx + x * m.stepPx, py: m.cy - y * m.stepPx };
+        }
+
+        function toMath(px, py, m) {
+          return { x: (px - m.cx) / m.stepPx, y: (m.cy - py) / m.stepPx };
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, width, dashed = false) {
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          if (len < 2) return;
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = width;
+          ctx.lineCap = 'round';
+          if (dashed) ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          if (len > 8) {
+            ctx.setLineDash([]);
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            const head = 9;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - head * Math.cos(angle - 0.42), y2 - head * Math.sin(angle - 0.42));
+            ctx.lineTo(x2 - head * Math.cos(angle + 0.42), y2 - head * Math.sin(angle + 0.42));
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function draw() {
+          const m = getMetrics(true);
+          ctx.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+          ctx.clearRect(0, 0, m.w, m.h);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, m.w, m.h);
+
+          const show2D = state.step >= 2;
+
+          // 1. Grid lines
+          ctx.save();
+          for (let i = -range; i <= range; i++) {
+            const p1 = toPx(i, -range, m), p2 = toPx(i, range, m);
+            if (show2D || i === 0) {
+              ctx.strokeStyle = i === 0 ? '#e11d48' : '#f1f5f9';
+              ctx.lineWidth = i === 0 ? 2.2 : 1;
+              ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+            }
+
+            const q1 = toPx(-range, i, m), q2 = toPx(range, i, m);
+            if (show2D) {
+              ctx.strokeStyle = i === 0 ? '#0d9488' : '#f1f5f9';
+              ctx.lineWidth = i === 0 ? 2.2 : 1;
+              ctx.beginPath(); ctx.moveTo(q1.px, q1.py); ctx.lineTo(q2.px, q2.py); ctx.stroke();
+            } else {
+              // Tick marks along the 1D North-South line
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.moveTo(m.cx - 6, q1.py); ctx.lineTo(m.cx + 6, q1.py); ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // 2. Compass labels (N / S always shown; E / W shown in 2D)
+          ctx.save();
+          ctx.font = '800 11px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillStyle = '#be123c';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText('N (+North)', m.cx, 6);
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('S (\u2212North)', m.cx, m.h - 6);
+
+          if (show2D) {
+            ctx.fillStyle = '#0f766e';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('E (+)', m.w - 6, m.cy - 12);
+            ctx.textAlign = 'left';
+            ctx.fillText('W (\u2212)', 6, m.cy - 12);
+          }
+
+          // Axis numbers
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
+          for (let i = -range; i <= range; i++) {
+            if (i === 0) continue;
+            const yp = toPx(0, i, m);
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(i), m.cx - 8, yp.py);
+
+            if (show2D) {
+              const xp = toPx(i, 0, m);
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              ctx.fillText(String(i), xp.px, m.cy + 6);
+            }
+          }
+          ctx.restore();
+
+          // 3. Draw East/West and North/South component paths + main vector arrow
+          const O = toPx(0, 0, m);
+          const xStepPt = toPx(state.vx, 0, m);
+          const tip = toPx(state.vx, state.vy, m);
+
+          if (show2D) {
+            if (state.vx !== 0) {
+              drawArrow(O.px, O.py, xStepPt.px, xStepPt.py, '#0d9488', 2.4, true);
+            }
+            if (state.vy !== 0) {
+              drawArrow(xStepPt.px, xStepPt.py, tip.px, tip.py, '#e11d48', 2.4, true);
+            }
+          }
+
+          const mainColor = show2D ? '#7c3aed' : '#e11d48';
+          drawArrow(O.px, O.py, tip.px, tip.py, mainColor, 3.8, false);
+
+          // Draggable handle dot
+          ctx.beginPath();
+          ctx.arc(tip.px, tip.py, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = mainColor;
+          ctx.fill();
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Coordinate label next to tip
+          ctx.save();
+          ctx.fillStyle = '#1e1b4b';
+          ctx.font = '700 11px ui-monospace, monospace';
+          ctx.textAlign = state.vx >= 0 ? 'left' : 'right';
+          ctx.textBaseline = 'middle';
+          const ox = state.vx >= 0 ? 12 : -12;
+          ctx.fillText(`[${state.vx}; ${state.vy}]`, tip.px + ox, tip.py - 10);
+          ctx.restore();
+        }
+
+        // Pointer drag (never resizes canvas on click)
+        canvasEl.style.cursor = 'grab';
+        canvasEl.addEventListener('pointerdown', (e) => {
+          const rect = canvasEl.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          const m = getMetrics(false);
+          const tip = toPx(state.vx, state.vy, m);
+          if (Math.hypot(px - tip.px, py - tip.py) <= 28) {
+            state.dragging = true;
+            e.preventDefault();
+            canvasEl.style.cursor = 'grabbing';
+            if (canvasEl.setPointerCapture) {
+              try { canvasEl.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+          }
+        });
+
+        canvasEl.addEventListener('pointermove', (e) => {
+          if (!state.dragging) return;
+          e.preventDefault();
+          const rect = canvasEl.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          const m = getMetrics(false);
+          const pt = toMath(px, py, m);
+          const nextX = state.step === 1 ? 0 : Math.max(-range, Math.min(range, Math.round(pt.x)));
+          const nextY = Math.max(-range, Math.min(range, Math.round(pt.y)));
+          if (nextX !== state.vx || nextY !== state.vy) {
+            state.vx = nextX;
+            state.vy = nextY;
+            draw();
+            if (onVecChange) onVecChange(state.vx, state.vy);
+          }
+        });
+
+        const endDrag = () => {
+          state.dragging = false;
+          canvasEl.style.cursor = 'grab';
+        };
+        canvasEl.addEventListener('pointerup', endDrag);
+        canvasEl.addEventListener('pointercancel', endDrag);
+
+        state.draw = draw;
+        return state;
+      }
+
+      function describeAxisDir(val, posWord, negWord) {
+        if (val > 0) return `${val} ${posWord} (+${val})`;
+        if (val < 0) return `${Math.abs(val)} ${negWord} (\u2212${Math.abs(val)})`;
+        return `0 (No ${posWord}/${negWord})`;
+      }
+
+      const vecIntroView = createCompassVectorCanvas($('vecIntroCanvas'), (vx, vy) => {
+        $('vecXSlider').value = String(vx);
+        $('vecYSlider').value = String(vy);
+        updateVecIntroReadout();
+      });
+
+      function updateVecIntroReadout() {
+        const vx = vecIntroView.vx;
+        const vy = vecIntroView.vy;
+        $('vecXVal').textContent = describeAxisDir(vx, 'East', 'West');
+        $('vecYVal').textContent = describeAxisDir(vy, 'North', 'South');
+        $('vecReadoutX').textContent = String(vx);
+        $('vecReadoutY').textContent = String(vy);
+
+        if (vecIntroView.step === 1) {
+          const yText = vy > 0
+            ? `${vy} ${vy === 1 ? 'step' : 'steps'} North (+${vy})`
+            : vy < 0
+              ? `${Math.abs(vy)} ${Math.abs(vy) === 1 ? 'step' : 'steps'} South (\u2212${Math.abs(vy)} North)`
+              : 'At the origin (0 steps)';
+          $('vecCompassSummary').textContent = yText;
+        } else {
+          const parts = [];
+          if (vx > 0) parts.push(`${vx} East (+${vx})`);
+          else if (vx < 0) parts.push(`${Math.abs(vx)} West (\u2212${Math.abs(vx)} East)`);
+          if (vy > 0) parts.push(`${vy} North (+${vy})`);
+          else if (vy < 0) parts.push(`${Math.abs(vy)} South (\u2212${Math.abs(vy)} North)`);
+          $('vecCompassSummary').textContent = parts.length ? parts.join(', then ') : 'At the origin [0; 0]';
+        }
+      }
+
+      function setVecIntroStep(step) {
+        vecIntroView.step = step;
+        $('vecStepInfo').innerHTML = VEC_STEP_COPY[step];
+        document.querySelectorAll('#vecStepBtns button').forEach((b) => {
+          b.classList.toggle('active', parseInt(b.dataset.vstep, 10) === step);
+        });
+
+        const show2D = step >= 2;
+        $('vecXSliderWrap').classList.toggle('hidden', !show2D);
+        $('vecPresetRow').classList.toggle('hidden', step < 3);
+
+        if (step === 1) {
+          vecIntroView.vx = 0;
+          if (vecIntroView.vy === 0) vecIntroView.vy = 2;
+          $('vecIntroHint').textContent = 'Drag the arrow tip up/down along North & South!';
+        } else if (step === 2) {
+          if (vecIntroView.vx === 0) vecIntroView.vx = 3;
+          $('vecIntroHint').textContent = 'Drag the purple tip anywhere on the 2D compass grid!';
+        } else {
+          $('vecIntroHint').textContent = 'Drag the purple tip or try the compass presets!';
+        }
+
+        $('vecXSlider').value = String(vecIntroView.vx);
+        $('vecYSlider').value = String(vecIntroView.vy);
+        updateVecIntroReadout();
+        vecIntroView.draw();
+      }
+
+      document.querySelectorAll('#vecStepBtns button').forEach((btn) => {
+        btn.addEventListener('click', () => setVecIntroStep(parseInt(btn.dataset.vstep, 10)));
+      });
+
+      $('vecXSlider').addEventListener('input', () => {
+        vecIntroView.vx = parseInt($('vecXSlider').value, 10);
+        updateVecIntroReadout();
+        vecIntroView.draw();
+      });
+
+      $('vecYSlider').addEventListener('input', () => {
+        vecIntroView.vy = parseInt($('vecYSlider').value, 10);
+        updateVecIntroReadout();
+        vecIntroView.draw();
+      });
+
+      document.querySelectorAll('.vec-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          vecIntroView.vx = parseInt(btn.dataset.vx, 10);
+          vecIntroView.vy = parseInt(btn.dataset.vy, 10);
+          $('vecXSlider').value = String(vecIntroView.vx);
+          $('vecYSlider').value = String(vecIntroView.vy);
+          updateVecIntroReadout();
+          vecIntroView.draw();
+        });
+      });
+
+      // =====================================================================
+      // 2. SECTION 2: BUILD THE MATRIX FROM [x;y], [1;0], [0;1]
+      // =====================================================================
+      const BUILD_STEP_COPY = {
+        1: `<strong>Step 1 &mdash; A Grid &amp; Column Vector [x; y]:</strong> Every point on the 2D grid can be written as a vertical arrow from the origin: <span class="col-v"><strong>[2; 1]</strong></span> means &ldquo;go 2 steps right, 1 step up.&rdquo;`,
+        2: `<strong>Step 2 &mdash; The First Basis Vector &icirc; = [1; 0]:</strong> Meet our horizontal unit step! <span class="col-i"><strong>&icirc;</strong></span> points 1 unit along the x-axis. Every horizontal step on the grid is just a multiple of <span class="col-i"><strong>&icirc;</strong></span>.`,
+        3: `<strong>Step 3 &mdash; Add the Second Basis Vector &jcirc; = [0; 1]:</strong> Now add <span class="col-j"><strong>&jcirc;</strong></span> pointing 1 unit up the y-axis. Together, <span class="col-i"><strong>&icirc;</strong></span> and <span class="col-j"><strong>&jcirc;</strong></span> build every point on the plane!`,
+        4: `<strong>Step 4 &mdash; Group into a 2&times;2 Matrix [1,0; 0,1]:</strong> Put <span class="col-i"><strong>&icirc;</strong></span> in Column 1 and <span class="col-j"><strong>&jcirc;</strong></span> in Column 2. Together they outline the <strong>1&times;1 Unit Square</strong>. <strong>Drag the teal or rose dots</strong> to see how moving these two columns warps the entire grid!`,
+      };
+
+      const buildView = createMatrixCanvas($('buildCanvas'), {
+        range: 4,
+        draggable: true,
+        onDragChange: (mat) => updateBuildMatrixReadout(mat),
+      });
+
+      function updateBuildMatrixReadout(mat) {
+        $('buildA').textContent = fmtNum(mat[0]);
+        $('buildB').textContent = fmtNum(mat[1]);
+        $('buildC').textContent = fmtNum(mat[2]);
+        $('buildD').textContent = fmtNum(mat[3]);
+      }
+
+      function setBuildStep(step) {
+        $('buildStepInfo').innerHTML = BUILD_STEP_COPY[step];
+        document.querySelectorAll('#buildStepBtns button').forEach((b) => {
+          b.classList.toggle('active', parseInt(b.dataset.step, 10) === step);
+        });
+
+        buildView.mat = [1, 0, 0, 1];
+        updateBuildMatrixReadout(buildView.mat);
+
+        if (step === 1) {
+          buildView.showI = false;
+          buildView.showJ = false;
+          buildView.showSquare = false;
+          buildView.showTransformedGrid = false;
+          buildView.sampleVec = [2, 1];
+          buildView.showOriginalVec = false;
+          $('buildCanvasHint').textContent = 'Purple arrow = vector [2; 1]';
+        } else if (step === 2) {
+          buildView.showI = true;
+          buildView.showJ = false;
+          buildView.showSquare = false;
+          buildView.showTransformedGrid = false;
+          buildView.sampleVec = null;
+          $('buildCanvasHint').textContent = 'Teal arrow = starter vector [1; 0]';
+        } else if (step === 3) {
+          buildView.showI = true;
+          buildView.showJ = true;
+          buildView.showSquare = false;
+          buildView.showTransformedGrid = false;
+          buildView.sampleVec = null;
+          $('buildCanvasHint').textContent = 'Teal [1; 0] + Rose [0; 1]';
+        } else {
+          buildView.showI = true;
+          buildView.showJ = true;
+          buildView.showSquare = true;
+          buildView.showTransformedGrid = true;
+          buildView.sampleVec = null;
+          $('buildCanvasHint').textContent = 'Drag the teal & rose dots to warp the grid!';
+        }
+        buildView.draw();
+      }
+
+      document.querySelectorAll('#buildStepBtns button').forEach((b) => {
+        b.addEventListener('click', () => setBuildStep(parseInt(b.dataset.step, 10)));
+      });
+      $('buildResetBtn').addEventListener('click', () => setBuildStep(4));
+
+      // =====================================================================
+      // 3. SECTION 2: SCALING, ROTATING & FLIPPING LAB
+      // =====================================================================
+      const transformView = createMatrixCanvas($('transformCanvas'), { range: 4 });
+      let currentTfMode = 'scale';
+
+      function updateTfReadout(mat) {
+        $('tfA').textContent = fmtNum(mat[0]);
+        $('tfB').textContent = fmtNum(mat[1]);
+        $('tfC').textContent = fmtNum(mat[2]);
+        $('tfD').textContent = fmtNum(mat[3]);
+
+        const det = mat[0] * mat[3] - mat[1] * mat[2];
+        const el = $('tfOrientReadout');
+        if (det < -0.01) {
+          el.textContent = 'Flipped Inside Out (\u2212)';
+          el.style.color = '#fda4af';
+        } else {
+          el.textContent = 'Preserved (+)';
+          el.style.color = '#5eead4';
+        }
+      }
+
+      function applyScaleMode(animate = false) {
+        const sx = parseFloat($('scaleXSlider').value);
+        const sy = parseFloat($('scaleYSlider').value);
+        $('scaleXVal').textContent = sx.toFixed(1);
+        $('scaleYVal').textContent = sy.toFixed(1);
+        const m = [sx, 0, 0, sy];
+        updateTfReadout(m);
+        if (animate) transformView.animateTo(m, 420);
+        else { transformView.mat = m; transformView.draw(); }
+      }
+
+      function applyRotateMode(animate = false) {
+        const deg = parseInt($('rotDegSlider').value, 10);
+        $('rotDegVal').textContent = `${deg}\u00B0`;
+        const rad = (deg * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        const m = [cos, -sin, sin, cos];
+        updateTfReadout(m);
+        if (animate) transformView.animateTo(m, 420);
+        else { transformView.mat = m; transformView.draw(); }
+      }
+
+      const FLIP_PRESETS = {
+        y: [-1, 0, 0, 1],
+        x: [1, 0, 0, -1],
+        both: [-1, 0, 0, -1],
+        swap: [0, 1, 1, 0],
+      };
+
+      function applyFlipPreset(key) {
+        document.querySelectorAll('#flipPresetBtns button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.flip === key);
+        });
+        const m = FLIP_PRESETS[key];
+        updateTfReadout(m);
+        transformView.animateTo(m, 520);
+      }
+
+      document.querySelectorAll('#transformModeBtns button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTfMode = btn.dataset.mode;
+          document.querySelectorAll('#transformModeBtns button').forEach((b) => {
+            b.classList.toggle('active', b.dataset.mode === currentTfMode);
+          });
+          $('panelScale').classList.toggle('hidden', currentTfMode !== 'scale');
+          $('panelRotate').classList.toggle('hidden', currentTfMode !== 'rotate');
+          $('panelFlip').classList.toggle('hidden', currentTfMode !== 'flip');
+
+          if (currentTfMode === 'scale') applyScaleMode(true);
+          else if (currentTfMode === 'rotate') applyRotateMode(true);
+          else applyFlipPreset('y');
+        });
+      });
+
+      $('scaleXSlider').addEventListener('input', () => applyScaleMode(false));
+      $('scaleYSlider').addEventListener('input', () => applyScaleMode(false));
+      $('rotDegSlider').addEventListener('input', () => applyRotateMode(false));
+      document.querySelectorAll('.rot-snap').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('rotDegSlider').value = btn.dataset.deg;
+          applyRotateMode(true);
+        });
+      });
+      document.querySelectorAll('#flipPresetBtns button').forEach((btn) => {
+        btn.addEventListener('click', () => applyFlipPreset(btn.dataset.flip));
+      });
+
+      // =====================================================================
+      // 4. SECTION 3: MATRIX MULTIPLICATION & IDENTITY MATRIX
+      // =====================================================================
+      const MUL_MATRICES = {
+        identity: {
+          mat: [1, 0, 0, 1],
+          note: '<strong>The Identity Matrix I:</strong> Multiplying any vector by <strong>I = [1,0; 0,1]</strong> leaves it completely unchanged (I &middot; v = v), just like multiplying a number by 1!',
+        },
+        scale: {
+          mat: [2, 0, 0, 1.5],
+          note: '<strong>Scaling:</strong> Multiplies the x-coordinate by 2 and the y-coordinate by 1.5.',
+        },
+        rot90: {
+          mat: [0, -1, 1, 0],
+          note: '<strong>90&deg; Counterclockwise Rotation:</strong> Sends [x; y] to [-y; x] as the whole grid spins a quarter turn!',
+        },
+        flipY: {
+          mat: [-1, 0, 0, 1],
+          note: '<strong>Horizontal Flip (across y-axis):</strong> Negates the x-coordinate while keeping y the same.',
+        },
+        shear: {
+          mat: [1, 1, 0, 1],
+          note: '<strong>Horizontal Shear:</strong> Keeps &icirc; fixed at [1; 0] while tilting &jcirc; to [1; 1], sliding higher rows further right.',
+        },
+      };
+
+      const mulView = createMatrixCanvas($('mulCanvas'), { range: 5 });
+      mulView.showOriginalVec = true;
+      let currentMulKey = 'identity';
+
+      function updateMulSection(animate = true) {
+        const info = MUL_MATRICES[currentMulKey];
+        const [a, b, c, d] = info.mat;
+        const vx = parseInt($('mulVxSlider').value, 10);
+        const vy = parseInt($('mulVySlider').value, 10);
+        const rx = a * vx + b * vy;
+        const ry = c * vx + d * vy;
+
+        $('mulVxVal').textContent = String(vx);
+        $('mulVyVal').textContent = String(vy);
+        $('mulNoteBox').innerHTML = info.note;
+
+        $('mulCalculationBox').innerHTML = `
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span class="mat-inline"><span class="mat-grid-2x2"><span class="col-i">${fmtNum(a)}</span><span class="col-j">${fmtNum(b)}</span><span class="col-i">${fmtNum(c)}</span><span class="col-j">${fmtNum(d)}</span></span></span>
+            <span class="mat-inline col-v"><span class="mat-grid-2x1"><span>${vx}</span><span>${vy}</span></span></span>
+            <span>=</span>
+            <span class="col-v">${vx}</span><span class="mat-inline col-i"><span class="mat-grid-2x1"><span>${fmtNum(a)}</span><span>${fmtNum(c)}</span></span></span>
+            <span>+</span>
+            <span class="col-v">${vy}</span><span class="mat-inline col-j"><span class="mat-grid-2x1"><span>${fmtNum(b)}</span><span>${fmtNum(d)}</span></span></span>
+            <span>=</span>
+            <span class="mat-inline" style="color:#fde047;"><span class="mat-grid-2x1"><span>${fmtNum(rx)}</span><span>${fmtNum(ry)}</span></span></span>
+          </div>
+        `;
+
+        mulView.sampleVec = [vx, vy];
+        if (animate) {
+          mulView.mat = [1, 0, 0, 1];
+          mulView.draw();
+          setTimeout(() => mulView.animateTo(info.mat, 650), 90);
+        } else {
+          mulView.mat = [...info.mat];
+          mulView.draw();
+        }
+      }
+
+      document.querySelectorAll('#mulMatrixBtns button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentMulKey = btn.dataset.mat;
+          document.querySelectorAll('#mulMatrixBtns button').forEach((b) => {
+            b.classList.toggle('active', b.dataset.mat === currentMulKey);
+          });
+          updateMulSection(true);
+        });
+      });
+
+      $('mulVxSlider').addEventListener('input', () => updateMulSection(false));
+      $('mulVySlider').addEventListener('input', () => updateMulSection(false));
+      $('replayMulAnimBtn').addEventListener('click', () => updateMulSection(true));
+
+      // =====================================================================
+      // 5. SECTION 4: DETERMINANT AS AREA PLAYGROUND
+      // =====================================================================
+      const detView = createMatrixCanvas($('detCanvas'), {
+        range: 5,
+        draggable: true,
+        onDragChange: (mat) => updateDetReadout(mat),
+      });
+
+      function updateDetReadout(mat) {
+        const [a, b, c, d] = mat;
+        const det = a * d - b * c;
+        const area = Math.abs(det);
+
+        $('detA').textContent = fmtNum(a);
+        $('detB').textContent = fmtNum(b);
+        $('detC').textContent = fmtNum(c);
+        $('detD').textContent = fmtNum(d);
+        $('detFormulaSteps').textContent = `(${fmtNum(a)})(${fmtNum(d)}) \u2212 (${fmtNum(b)})(${fmtNum(c)})`;
+        $('detResultVal').textContent = fmtNum(det);
+        $('detAreaVal').textContent = `${fmtNum(area)} sq units`;
+
+        const signEl = $('detSignMeaning');
+        if (Math.abs(det) < 0.001) {
+          signEl.textContent = 'Collapsed Flat (Area = 0)';
+          signEl.style.color = '#fde047';
+          $('detResultVal').style.color = '#fde047';
+        } else if (det > 0) {
+          signEl.textContent = 'Preserved (Positive)';
+          signEl.style.color = '#5eead4';
+          $('detResultVal').style.color = '#5eead4';
+        } else {
+          signEl.textContent = 'Flipped Inside Out (Negative)';
+          signEl.style.color = '#fda4af';
+          $('detResultVal').style.color = '#fda4af';
+        }
+      }
+
+      document.querySelectorAll('#detPresetBtns button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#detPresetBtns button').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const m = btn.dataset.det.split(',').map(Number);
+          updateDetReadout(m);
+          detView.animateTo(m, 500);
+        });
+      });
+
+      // =====================================================================
+      // 6. PROGRESS, SESSION LOG, ADVENT CELEBRATION & DECODABLE TOKEN
+      // =====================================================================
+      const sessionState = {
+        startTime: Date.now(),
+        studentName: '',
+        adventCelebrated: false,
+        items: {},
+      };
+
+      function recordAttempt(key, id, label, isCorrect) {
+        if (!sessionState.items[key]) {
+          sessionState.items[key] = { id, label, status: 'InProgress', attempts: 0 };
+        }
+        sessionState.items[key].attempts += 1;
+        if (isCorrect) sessionState.items[key].status = 'Solved';
+        updateMasteryProgress();
+      }
+
+      function getSolvedCount() {
+        return Object.values(sessionState.items).filter((it) => it.status === 'Solved').length;
+      }
+
+      function getAttemptedCount() {
+        return Object.values(sessionState.items).filter((it) => it.attempts > 0).length;
+      }
+
+      function formatDuration(ms) {
+        const sec = Math.max(1, Math.floor(ms / 1000));
+        return `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s`;
+      }
+
+      function sanitizeAscii(str, fallback) {
+        const clean = (str || '').replace(/[|;:]/g, ' ').replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
+        return clean || fallback;
+      }
+
+      function buildGradeToken() {
+        const solved = getSolvedCount();
+        const attempted = Math.max(solved, getAttemptedCount());
+        const title = 'Matrices Grid Transformations - Advent Pink Candle';
+        const student = sanitizeAscii(sessionState.studentName, 'Unnamed Student');
+        const duration = formatDuration(Date.now() - sessionState.startTime);
+        const breakdown = Object.values(sessionState.items)
+          .filter((it) => it.attempts > 0)
+          .map((it) => `${it.id}:${it.status}:${it.attempts}:${it.label}`)
+          .join(';');
+        const payload = `${title}|${student}|${solved}/${attempted}|${duration}|${breakdown}`;
+        return `MATH-GRADE::${btoa(payload)}`;
+      }
+
+      function updateSubmissionCard() {
+        if (getSolvedCount() < MASTERY_GOAL) return;
+        $('submissionCard').classList.remove('hidden');
+
+        const token = buildGradeToken();
+        $('gradeTokenOutput').value = token;
+
+        const solved = getSolvedCount();
+        const attempted = Math.max(solved, getAttemptedCount());
+        $('statScoreValue').textContent = `${solved} / ${attempted}`;
+        $('statTimeValue').textContent = formatDuration(Date.now() - sessionState.startTime);
+
+        try {
+          const decoded = atob(token.split('MATH-GRADE::')[1] || '');
+          $('decodedRawPayload').textContent = decoded;
+          const parts = decoded.split('|');
+          const entries = parts[4] ? parts[4].split(';').filter(Boolean) : [];
+          $('decBreakdownBody').innerHTML = entries.map((entry) => {
+            const [qId, status, attempts, ...rest] = entry.split(':');
+            const color = status === 'Solved' ? '#047857' : '#b45309';
+            return `<tr>
+              <td class="math-font" style="font-weight:700;">${qId}</td>
+              <td style="font-weight:700; color:${color};">${status}</td>
+              <td class="math-font">${attempts}</td>
+              <td class="math-font">${rest.join(':')}</td>
+            </tr>`;
+          }).join('');
+        } catch (_) {
+          $('decodedRawPayload').textContent = 'Decode preview unavailable.';
+        }
+      }
+
+      function updateMasteryProgress() {
+        const solved = getSolvedCount();
+        $('solvedCountEl').textContent = String(solved);
+        $('progressFractionLabel').textContent = `${Math.min(solved, MASTERY_GOAL)} / ${MASTERY_GOAL}`;
+        $('masteryBarFill').style.width = `${Math.min(100, (solved / MASTERY_GOAL) * 100)}%`;
+
+        if (solved >= MASTERY_GOAL) {
+          $('masteryBarFill').classList.add('advent-pink');
+          $('scoreBadge').classList.add('mastered');
+          $('progressStatusLabel').textContent = 'Pink Candle Mastery Achieved!';
+          $('adventBanner').classList.remove('hidden');
+          updateSubmissionCard();
+
+          if (!sessionState.adventCelebrated) {
+            sessionState.adventCelebrated = true;
+            $('adventModal').classList.remove('hidden');
+            launchAdventConfetti();
+          }
+        }
+      }
+
+      function triggerShake(el) {
+        if (!el) return;
+        el.classList.remove('animate-shake');
+        void el.offsetWidth;
+        el.classList.add('animate-shake');
+      }
+
+      // =====================================================================
+      // 7. THIRD WEEK OF ADVENT CONFETTI (Pink, Rose, Purple & Gold)
+      // =====================================================================
+      const confettiCanvas = $('confettiCanvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiParticles = [];
+      let confettiAnimId = null;
+
+      function launchAdventConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiCanvas.classList.remove('hidden');
+
+        const colors = ['#EC4899', '#F472B6', '#FBCFE8', '#7C3AED', '#A78BFA', '#F59E0B', '#FEF08A'];
+        confettiParticles = [];
+        for (let i = 0; i < 150; i++) {
+          confettiParticles.push({
+            x: Math.random() * confettiCanvas.width,
+            y: -20 - Math.random() * 220,
+            w: 6 + Math.random() * 6,
+            h: 8 + Math.random() * 8,
+            vx: (Math.random() - 0.5) * 4.2,
+            vy: 2.4 + Math.random() * 4.2,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.2,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            opacity: 1,
+          });
+        }
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let alive = 0;
+        for (const p of confettiParticles) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.055; p.rot += p.vRot;
+          if (p.y > confettiCanvas.height - 60) p.opacity -= 0.03;
+          if (p.opacity > 0 && p.y < confettiCanvas.height + 30) {
+            alive++;
+            confettiCtx.save();
+            confettiCtx.globalAlpha = Math.max(0, p.opacity);
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate(p.rot);
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            confettiCtx.restore();
+          }
+        }
+        if (alive > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
+        else { confettiCanvas.classList.add('hidden'); confettiAnimId = null; }
+      }
+
+      // =====================================================================
+      // 8. SECTION 5: 8 INTERACTIVE PRACTICE CHALLENGES
+      // =====================================================================
+      const PRAC_QUESTIONS = [
+        {
+          id: 'M1',
+          ascii: 'IdentityMatrix',
+          type: 'mc',
+          title: 'Challenge 1: The Identity Matrix',
+          prompt: 'Which 2&times;2 matrix leaves the unit square and every vector on the grid completely unchanged?',
+          mat: [1, 0, 0, 1],
+          vec: [2, 1],
+          choices: [
+            { val: 'A', html: '<span class="mat-inline"><span class="mat-grid-2x2"><span>1</span><span>0</span><span>0</span><span>1</span></span></span> &mdash; Keeps &icirc; at [1; 0] and &jcirc; at [0; 1]' },
+            { val: 'B', html: '<span class="mat-inline"><span class="mat-grid-2x2"><span>1</span><span>1</span><span>1</span><span>1</span></span></span> &mdash; All entries equal to 1' },
+            { val: 'C', html: '<span class="mat-inline"><span class="mat-grid-2x2"><span>0</span><span>1</span><span>1</span><span>0</span></span></span> &mdash; Swaps the x and y axes' },
+          ],
+          answer: 'A',
+          hint: 'Think about where &icirc; = [1; 0] (Column 1) and &jcirc; = [0; 1] (Column 2) should stay so nothing moves.',
+          success: 'Correct! I = [1,0; 0,1] is the Identity Matrix because I &middot; v = v for every vector.',
+        },
+        {
+          id: 'M2',
+          ascii: 'ScaleMatrix_3_0_0_2',
+          type: 'mat2x2',
+          title: 'Challenge 2: Read a Scaling Matrix from the Grid',
+          prompt: 'Look at the transformed grid on the left: <span class="col-i"><strong>&icirc;</strong></span> stretched to <strong>[3; 0]</strong> and <span class="col-j"><strong>&jcirc;</strong></span> stretched to <strong>[0; 2]</strong>. Enter the 2&times;2 matrix!',
+          mat: [3, 0, 0, 2],
+          vec: null,
+          answer: [3, 0, 0, 2],
+          hint: 'Column 1 is where teal &icirc; lands ([3; 0]) and Column 2 is where rose &jcirc; lands ([0; 2]).',
+          success: 'Spot on! Scaling horizontally by 3 and vertically by 2 gives the matrix [3, 0; 0, 2].',
+        },
+        {
+          id: 'M3',
+          ascii: 'Rotate90_0_-1_1_0',
+          type: 'mat2x2',
+          title: 'Challenge 3: 90&deg; Counterclockwise Rotation',
+          prompt: 'The grid rotated 90&deg; counterclockwise: <span class="col-i"><strong>&icirc;</strong></span> landed at <strong>[0; 1]</strong> and <span class="col-j"><strong>&jcirc;</strong></span> landed at <strong>[-1; 0]</strong>. Enter this rotation matrix!',
+          mat: [0, -1, 1, 0],
+          vec: null,
+          answer: [0, -1, 1, 0],
+          hint: 'Put &icirc;\'s landing spot [0; 1] in Column 1 (left) and &jcirc;\'s landing spot [-1; 0] in Column 2 (right).',
+          success: 'Excellent! [0, -1; 1, 0] spins the entire coordinate plane 90&deg; counterclockwise.',
+        },
+        {
+          id: 'M4',
+          ascii: 'FlipYAxis_-1_0_0_1',
+          type: 'mat2x2',
+          title: 'Challenge 4: Flip Across the y-Axis',
+          prompt: 'Look at the flipped rose-shaded square! <span class="col-i"><strong>&icirc;</strong></span> flipped to <strong>[-1; 0]</strong> while <span class="col-j"><strong>&jcirc;</strong></span> stayed at <strong>[0; 1]</strong>. Enter the reflection matrix!',
+          mat: [-1, 0, 0, 1],
+          vec: null,
+          answer: [-1, 0, 0, 1],
+          hint: 'A negative sign on &icirc; puts -1 in the top-left corner while &jcirc; remains [0; 1].',
+          success: 'Correct! [-1, 0; 0, 1] flips the grid horizontally across the y-axis.',
+        },
+        {
+          id: 'M5',
+          ascii: 'MatVecMul_4_3',
+          type: 'vec2x1',
+          title: 'Challenge 5: Matrix &times; Vector Multiplication',
+          prompt: 'Compute where the purple vector <span class="col-v"><strong>v = [2; 1]</strong></span> lands under <span class="mat-inline"><span class="mat-grid-2x2"><span class="col-i">2</span><span class="col-j">0</span><span class="col-i">0</span><span class="col-j">3</span></span></span>:',
+          mat: [2, 0, 0, 3],
+          vec: [2, 1],
+          answer: [4, 3],
+          hint: 'Multiply x by 2 and y by 3: 2[2; 0] + 1[0; 3] = [4; 3].',
+          success: 'Great work! [2,0; 0,3] &middot; [2; 1] = [4; 3].',
+        },
+        {
+          id: 'M6',
+          ascii: 'MatVecRot_-1_3',
+          type: 'vec2x1',
+          title: 'Challenge 6: Rotate a Vector with Multiplication',
+          prompt: 'Multiply the 90&deg; rotation matrix by <span class="col-v"><strong>v = [3; 1]</strong></span>: <span class="mat-inline"><span class="mat-grid-2x2"><span class="col-i">0</span><span class="col-j">-1</span><span class="col-i">1</span><span class="col-j">0</span></span></span><span class="mat-inline col-v"><span class="mat-grid-2x1"><span>3</span><span>1</span></span></span>',
+          mat: [0, -1, 1, 0],
+          vec: [3, 1],
+          answer: [-1, 3],
+          hint: 'Top entry: (0)(3) + (-1)(1). Bottom entry: (1)(3) + (0)(1).',
+          success: 'Awesome! Rotating [3; 1] by 90&deg; counterclockwise lands it at [-1; 3].',
+        },
+        {
+          id: 'M7',
+          ascii: 'DetArea_6',
+          type: 'number',
+          title: 'Challenge 7: Determinant as Area',
+          prompt: 'Find the determinant <strong>det(A) = ad &minus; bc</strong> (the area of the shaded parallelogram) for <span class="mat-inline"><span class="mat-grid-2x2"><span class="col-i">3</span><span class="col-j">1</span><span class="col-i">0</span><span class="col-j">2</span></span></span>:',
+          mat: [3, 1, 0, 2],
+          vec: null,
+          answer: 6,
+          hint: 'Use ad \u2212 bc = (3)(2) \u2212 (1)(0). Notice the parallelogram has base 3 and height 2!',
+          success: 'Correct! det(A) = (3)(2) \u2212 (1)(0) = 6, so the shaded area is 6 square units.',
+        },
+        {
+          id: 'M8',
+          ascii: 'NegDet_-6',
+          type: 'number',
+          title: 'Challenge 8: Negative Determinant (Flipped Grid)',
+          prompt: 'Find the determinant <strong>det(A) = ad &minus; bc</strong> of <span class="mat-inline"><span class="mat-grid-2x2"><span class="col-i">-2</span><span class="col-j">0</span><span class="col-i">0</span><span class="col-j">3</span></span></span> (include the negative sign because space was flipped!):',
+          mat: [-2, 0, 0, 3],
+          vec: null,
+          answer: -6,
+          hint: 'Compute ad \u2212 bc = (-2)(3) \u2212 (0)(0). Remember a flipped grid has a negative determinant!',
+          success: 'Brilliant! det(A) = -6 means area scales by 6 AND the grid was flipped inside out.',
+        },
+      ];
+
+      let pracIdx = 0;
+      let pracMcChoice = null;
+      const pracSolved = new Set();
+      const pracView = createMatrixCanvas($('pracCanvas'), { range: 5 });
+
+      function renderPracDots() {
+        $('pracDots').innerHTML = PRAC_QUESTIONS.map((q, i) => {
+          const cls = ['q-dot', i === pracIdx ? 'current' : '', pracSolved.has(i) ? 'solved' : ''].filter(Boolean).join(' ');
+          return `<button type="button" class="${cls}" data-i="${i}">Q${i + 1}${pracSolved.has(i) ? ' ✓' : ''}</button>`;
+        }).join('');
+        $('pracDots').querySelectorAll('button').forEach((b) => {
+          b.addEventListener('click', () => loadPracQuestion(parseInt(b.dataset.i, 10)));
+        });
+        $('pracProgressTag').textContent = `${pracSolved.size} / ${PRAC_QUESTIONS.length} Solved`;
+      }
+
+      function loadPracQuestion(idx) {
+        pracIdx = idx;
+        pracMcChoice = null;
+        const q = PRAC_QUESTIONS[idx];
+
+        $('pracTitle').innerHTML = q.title;
+        $('pracPrompt').innerHTML = q.prompt;
+        $('pracFeedback').classList.add('hidden');
+        $('nextPracBtn').classList.toggle('hidden', !pracSolved.has(idx) || idx === PRAC_QUESTIONS.length - 1);
+
+        // Render input UI
+        const area = $('pracInputArea');
+        if (q.type === 'mc') {
+          area.innerHTML = `<div style="display:flex; flex-direction:column; gap:8px;">
+            ${q.choices.map((c) => `<button type="button" class="choice-btn" data-val="${c.val}">${c.html}</button>`).join('')}
+          </div>`;
+          area.querySelectorAll('.choice-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              pracMcChoice = btn.dataset.val;
+              area.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('selected'));
+              btn.classList.add('selected');
+            });
+          });
+        } else if (q.type === 'mat2x2') {
+          area.innerHTML = `
+            <div style="font-size:0.76rem; font-weight:700; color:var(--text-light); margin-bottom:6px;">Enter the 2&times;2 Matrix [a, b; c, d]:</div>
+            <div class="matrix-input-bracket">
+              <div class="matrix-input-grid-2x2">
+                <input id="inA" type="number" step="any" placeholder="a" aria-label="Top left entry a" />
+                <input id="inB" type="number" step="any" placeholder="b" aria-label="Top right entry b" />
+                <input id="inC" type="number" step="any" placeholder="c" aria-label="Bottom left entry c" />
+                <input id="inD" type="number" step="any" placeholder="d" aria-label="Bottom right entry d" />
+              </div>
+            </div>`;
+        } else if (q.type === 'vec2x1') {
+          area.innerHTML = `
+            <div style="font-size:0.76rem; font-weight:700; color:var(--text-light); margin-bottom:6px;">Enter the Result Vector [x; y]:</div>
+            <div class="matrix-input-bracket">
+              <div class="matrix-input-grid-2x1">
+                <input id="inX" type="number" step="any" placeholder="x" aria-label="Result x" />
+                <input id="inY" type="number" step="any" placeholder="y" aria-label="Result y" />
+              </div>
+            </div>`;
+        } else {
+          area.innerHTML = `
+            <div style="max-width:220px;">
+              <label for="inNum" style="display:block; font-size:0.76rem; font-weight:700; color:var(--text-light); margin-bottom:4px;">Determinant det(A):</label>
+              <input id="inNum" type="number" step="any" placeholder="e.g., 6" />
+            </div>`;
+        }
+
+        // Update practice canvas visual
+        pracView.sampleVec = q.vec ? [...q.vec] : null;
+        pracView.showOriginalVec = Boolean(q.vec);
+        // For vector multiplication questions, hide the final transformed vector until solved!
+        if (q.type === 'vec2x1' && !pracSolved.has(idx)) {
+          pracView.mat = [1, 0, 0, 1];
+          pracView.draw();
+          $('pracCanvasHint').textContent = 'Original vector v shown — solve to watch it transform!';
+        } else {
+          pracView.mat = [1, 0, 0, 1];
+          pracView.draw();
+          setTimeout(() => pracView.animateTo(q.mat, 520), 60);
+          $('pracCanvasHint').textContent = 'Teal = Column 1 (&icirc;) • Rose = Column 2 (&jcirc;)';
+        }
+        renderPracDots();
+      }
+
+      $('checkPracBtn').addEventListener('click', () => {
+        const q = PRAC_QUESTIONS[pracIdx];
+        const fb = $('pracFeedback');
+        let isCorrect = false;
+        let missing = false;
+
+        if (q.type === 'mc') {
+          if (!pracMcChoice) missing = true;
+          else isCorrect = pracMcChoice === q.answer;
+        } else if (q.type === 'mat2x2') {
+          const vals = [parseFloat($('inA').value), parseFloat($('inB').value), parseFloat($('inC').value), parseFloat($('inD').value)];
+          if (vals.some(Number.isNaN)) missing = true;
+          else isCorrect = vals.every((v, i) => Math.abs(v - q.answer[i]) < 0.01);
+        } else if (q.type === 'vec2x1') {
+          const vx = parseFloat($('inX').value), vy = parseFloat($('inY').value);
+          if (Number.isNaN(vx) || Number.isNaN(vy)) missing = true;
+          else isCorrect = Math.abs(vx - q.answer[0]) < 0.01 && Math.abs(vy - q.answer[1]) < 0.01;
+        } else {
+          const n = parseFloat($('inNum').value);
+          if (Number.isNaN(n)) missing = true;
+          else isCorrect = Math.abs(n - q.answer) < 0.01;
+        }
+
+        if (missing) {
+          fb.className = 'feedback-box feedback-hint';
+          fb.innerHTML = '<strong>Complete your answer:</strong> Fill in all required entries before checking.';
+          triggerShake(fb);
+          return;
+        }
+
+        recordAttempt(`prac_${q.id}`, q.id, q.ascii, isCorrect);
+
+        if (isCorrect) {
+          pracSolved.add(pracIdx);
+          fb.className = 'feedback-box feedback-success';
+          fb.innerHTML = `<strong>&#10003; ${q.success}</strong>`;
+          if (q.type === 'vec2x1') {
+            pracView.animateTo(q.mat, 620);
+            $('pracCanvasHint').textContent = 'Transformed! Watch purple vector v land at A·v';
+          }
+          if (pracIdx < PRAC_QUESTIONS.length - 1) $('nextPracBtn').classList.remove('hidden');
+          renderPracDots();
+        } else {
+          triggerShake($('progressBarCard'));
+          triggerShake(fb);
+          fb.className = 'feedback-box feedback-error';
+          fb.innerHTML = `<strong>Not quite yet (no progress added):</strong> ${q.hint}`;
+        }
+      });
+
+      $('nextPracBtn').addEventListener('click', () => {
+        if (pracIdx < PRAC_QUESTIONS.length - 1) loadPracQuestion(pracIdx + 1);
+      });
+
+      // =====================================================================
+      // 9. SUBMISSION & MODAL CONTROLS
+      // =====================================================================
+      $('studentNameInput').addEventListener('input', () => {
+        sessionState.studentName = $('studentNameInput').value;
+        updateSubmissionCard();
+      });
+
+      $('copyTokenBtn').addEventListener('click', () => {
+        updateSubmissionCard();
+        const out = $('gradeTokenOutput');
+        out.focus();
+        out.select();
+        try {
+          document.execCommand('copy');
+          $('copyTokenBtn').textContent = 'Copied!';
+          setTimeout(() => { $('copyTokenBtn').textContent = 'Copy Token'; }, 2000);
+        } catch (_) {
+          $('copyTokenBtn').textContent = 'Select & Copy';
+        }
+      });
+
+      $('jumpToSubmitBtn').addEventListener('click', () => {
+        $('submissionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      $('modalClaimTokenBtn').addEventListener('click', () => {
+        $('adventModal').classList.add('hidden');
+        $('submissionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      $('modalKeepExploringBtn').addEventListener('click', () => {
+        $('adventModal').classList.add('hidden');
+      });
+
+      // =====================================================================
+      // 10. INITIALIZE ALL INTERACTIVE CANVASES & RESIZE HANDLER
+      // =====================================================================
+      setVecIntroStep(1);
+      setBuildStep(1);
+      applyScaleMode(false);
+      updateMulSection(false);
+      detView.mat = [2, 0, 0, 3];
+      updateDetReadout(detView.mat);
+      detView.draw();
+      loadPracQuestion(0);
+
+      window.addEventListener('resize', () => {
+        vecIntroView.draw();
+        buildView.draw();
+        transformView.draw();
+        mulView.draw();
+        detView.draw();
+        pracView.draw();
+      });
+    });
+  </script>
+</body>
+</html>
